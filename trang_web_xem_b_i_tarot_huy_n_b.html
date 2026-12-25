@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huyền Bí Tarot - Khám Phá Thông Điệp Vũ Trụ</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts hỗ trợ tiếng Việt tốt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        night: '#070816',
+                        nebula: '#1a1333',
+                        gold: '#d4af37',
+                        goldLight: '#f5df9c',
+                        goldDark: '#997a1f',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', '"Cormorant Garamond"', 'serif'],
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Nền gradient xanh đêm và tím than huyền bí */
+        body {
+            background: radial-gradient(ellipse at top, #1a1333 0%, #0d0b21 45%, #070816 100%);
+            color: #f3ece1;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Be Vietnam Pro', sans-serif;
+        }
+
+        /* Canvas sao lấp lánh cố định ở nền */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Hiệu ứng chữ vàng đồng ánh kim */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #f5df9c 0%, #d4af37 50%, #b58d24 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Khung viền kính mờ huyền bí */
+        .mystic-panel {
+            background: rgba(16, 13, 35, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(212, 175, 55, 0.05);
+        }
+
+        /* Nút bấm vàng đồng sang trọng */
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #b58d24 100%);
+            color: #070816;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #f5df9c 0%, #d4af37 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(245, 223, 156, 0.45);
+        }
+        .btn-gold:active {
+            transform: translateY(0);
+        }
+
+        /* Hiệu ứng 3D cho lá bài */
+        .card-scene {
+            perspective: 1200px;
+        }
+
+        .tarot-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .tarot-card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .card-back {
+            background: linear-gradient(145deg, #161030 0%, #0b081c 100%);
+            border: 2px solid #d4af37;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .card-front {
+            background: linear-gradient(160deg, #1e163b 0%, #100c24 60%, #090717 100%);
+            border: 2px solid #f5df9c;
+            transform: rotateY(180deg);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(212, 175, 55, 0.25);
+        }
+
+        /* Lá bài trong bộ bài để chọn */
+        .deck-card {
+            transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.35s ease, opacity 0.35s ease;
+            cursor: pointer;
+        }
+        .deck-card:hover {
+            transform: translateY(-18px) scale(1.06);
+            box-shadow: 0 12px 28px rgba(212, 175, 55, 0.45);
+            z-index: 30;
+        }
+        .deck-card.selected-out {
+            opacity: 0;
+            transform: translateY(-40px) scale(0.8);
+            pointer-events: none;
+        }
+
+        /* Hiệu ứng xào bài (Shuffle Animation) */
+        @keyframes shuffleLeft {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(-65px) rotate(-12deg); }
+        }
+        @keyframes shuffleRight {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(65px) rotate(12deg); }
+        }
+        .animate-shuffle-left {
+            animation: shuffleLeft 0.55s ease-in-out infinite;
+        }
+        .animate-shuffle-right {
+            animation: shuffleRight 0.55s ease-in-out infinite;
+            animation-delay: 0.27s;
+        }
+
+        /* Hiệu ứng xuất hiện mượt mà */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        /* Thanh cuộn tùy chỉnh */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070816;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.35);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(212, 175, 55, 0.6);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold/30 selection:text-goldLight">
+
+    <!-- Canvas bầu trời sao lấp lánh -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Nội dung chính -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex flex-col min-h-screen">
+        
+        <!-- Header -->
+        <header class="text-center mb-8 sm:mb-12">
+            <div class="inline-flex items-center justify-center gap-3 mb-3">
+                <svg class="w-6 h-6 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="rgba(212,175,55,0.2)"/>
+                </svg>
+                <span class="text-xs sm:text-sm uppercase tracking-[0.3em] text-goldLight/80 font-medium">22 Lá Ẩn Chính • Major Arcana</span>
+                <svg class="w-6 h-6 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="rgba(212,175,55,0.2)"/>
+                </svg>
+            </div>
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-gold-gradient tracking-wide mb-3">
+                Huyền Bí Tarot
+            </h1>
+            <p class="text-sm sm:text-base text-slate-300/90 max-w-xl mx-auto font-light leading-relaxed">
+                Tĩnh tâm, hít thở sâu và tập trung vào điều bạn đang trăn trở. Hãy để những lá bài dẫn lối và hé mở thông điệp dành riêng cho bạn.
+            </p>
+        </header>
+
+        <!-- GIAI ĐOẠN 1: THIẾT LẬP CÂU HỎI & KIỂU TRẢI BÀI -->
+        <section id="setup-section" class="mystic-panel rounded-2xl p-6 sm:p-8 max-w-3xl mx-auto w-full mb-8 transition-all duration-500">
+            
+            <!-- Nhập câu hỏi -->
+            <div class="mb-6">
+                <label for="question-input" class="block font-serif text-lg sm:text-xl text-goldLight mb-2">
+                    1. Tâm tư hoặc câu hỏi của bạn
+                </label>
+                <input 
+                    type="text" 
+                    id="question-input" 
+                    placeholder="Ví dụ: Chuyện tình cảm của tôi sắp tới sẽ ra sao?..." 
+                    class="w-full bg-night/80 border border-gold/30 rounded-xl px-4 py-3.5 text-slate-100 placeholder-slate-400/70 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/50 transition-all"
+                >
+                <!-- Nút chọn nhanh chủ đề -->
+                <div class="flex flex-wrap items-center gap-2 mt-3">
+                    <span class="text-xs text-slate-400 mr-1">Gợi ý nhanh:</span>
+                    <button type="button" onclick="selectTopic('Tình yêu', 'Chuyện tình cảm của tôi trong thời gian tới sẽ diễn biến như thế nào?')" class="topic-btn text-xs sm:text-sm px-3 py-1.5 rounded-full border border-gold/30 bg-nebula/60 text-goldLight/90 hover:bg-gold/20 hover:border-gold transition-all">
+                        ✦ Tình yêu
+                    </button>
+                    <button type="button" onclick="selectTopic('Công việc', 'Con đường công việc và tài chính của tôi sắp tới có điều gì cần lưu ý?')" class="topic-btn text-xs sm:text-sm px-3 py-1.5 rounded-full border border-gold/30 bg-nebula/60 text-goldLight/90 hover:bg-gold/20 hover:border-gold transition-all">
+                        ✦ Công việc
+                    </button>
+                    <button type="button" onclick="selectTopic('Thông điệp hôm nay', 'Thông điệp quan trọng nhất vũ trụ muốn gửi đến tôi hôm nay là gì?')" class="topic-btn text-xs sm:text-sm px-3 py-1.5 rounded-full border border-gold/30 bg-nebula/60 text-goldLight/90 hover:bg-gold/20 hover:border-gold transition-all">
+                        ✦ Thông điệp hôm nay
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chọn kiểu trải bài -->
+            <div class="mb-8">
+                <span class="block font-serif text-lg sm:text-xl text-goldLight mb-3">
+                    2. Chọn kiểu trải bài
+                </span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button type="button" id="spread-1" onclick="selectSpread(1)" class="spread-btn text-left p-4 rounded-xl border-2 border-gold bg-gold/15 transition-all relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-serif text-lg font-semibold text-goldLight">Rút 1 lá</span>
+                            <span class="text-gold text-xl">✧</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 font-light">Thông điệp cốt lõi, câu trả lời trực diện hoặc năng lượng trong ngày.</p>
+                    </button>
+
+                    <button type="button" id="spread-3" onclick="selectSpread(3)" class="spread-btn text-left p-4 rounded-xl border border-gold/30 bg-night/50 hover:border-gold/70 transition-all relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-serif text-lg font-semibold text-slate-200 group-hover:text-goldLight">Rút 3 lá</span>
+                            <span class="text-gold/60 group-hover:text-gold text-xl">✧ ✧ ✧</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-400 font-light">Quá khứ – Hiện tại – Tương lai. Nhìn rõ dòng chảy và diễn biến sự việc.</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nút bắt đầu xào bài -->
+            <div class="text-center">
+                <button type="button" onclick="startShuffling()" class="btn-gold px-8 py-3.5 rounded-full text-base sm:text-lg tracking-wide inline-flex items-center gap-2.5 cursor-pointer">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L15 8.5L22 12L15 15.5L12 22L9 15.5L2 12L9 8.5L12 2Z"/>
+                    </svg>
+                    <span>Bắt Đầu Xào Bài</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- GIAI ĐOẠN 2: HIỆU ỨNG XÀO BÀI -->
+        <section id="shuffling-section" class="hidden flex-col items-center justify-center py-12 my-auto fade-in-up">
+            <div class="relative w-32 h-52 sm:w-36 sm:h-60 mb-8">
+                <!-- Các lá bài xào nhau -->
+                <div class="absolute inset-0 card-back rounded-xl animate-shuffle-left" id="shuffle-card-1"></div>
+                <div class="absolute inset-0 card-back rounded-xl animate-shuffle-right" id="shuffle-card-2"></div>
+                <div class="absolute inset-0 card-back rounded-xl shadow-2xl" id="shuffle-card-3"></div>
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl text-goldLight mb-2 tracking-wide">Đang xào bài & kết nối năng lượng...</h2>
+            <p class="text-sm text-slate-400 font-light">Hãy giữ câu hỏi trong tâm trí bạn</p>
+        </section>
+
+        <!-- GIAI ĐOẠN 3: CHỌN BÀI TỪ BỘ BÀI ĐÃ TRẢI -->
+        <section id="selection-section" class="hidden flex-col items-center w-full mb-10 fade-in-up">
+            <div class="text-center mb-6">
+                <p id="active-question-display" class="text-sm italic text-goldLight/80 mb-2 hidden"></p>
+                <h2 class="font-serif text-2xl sm:text-3xl text-gold-gradient font-semibold mb-1">
+                    Hãy lắng nghe trực giác và chọn <span id="remaining-count" class="text-goldLight underline decoration-gold/50">1</span> lá bài
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400">Chạm vào lá bài bất kỳ bên dưới để rút</p>
+            </div>
+
+            <!-- Lưới các lá bài úp xuống -->
+            <div id="deck-container" class="flex flex-wrap justify-center gap-2 sm:gap-3 max-w-5xl mx-auto px-2 py-4">
+                <!-- Sẽ được render bằng JS -->
+            </div>
+        </section>
+
+        <!-- GIAI ĐOẠN 4: HIỂN THỊ LÁ BÀI ĐÃ CHỌN & LUẬN GIẢI -->
+        <section id="result-section" class="hidden flex-col items-center w-full fade-in-up">
+            
+            <!-- Hiển thị lại câu hỏi -->
+            <div id="result-header" class="text-center mb-8 max-w-2xl">
+                <span id="result-topic-badge" class="hidden inline-block text-xs uppercase tracking-widest px-3 py-1 rounded-full border border-gold/40 bg-gold/10 text-goldLight mb-3"></span>
+                <h2 id="result-question-text" class="font-serif text-xl sm:text-2xl text-slate-200 italic"></h2>
+            </div>
+
+            <!-- Khu vực trưng bày các lá bài (1 lá hoặc 3 lá) -->
+            <div id="chosen-cards-container" class="flex flex-wrap justify-center gap-6 sm:gap-10 w-full mb-10">
+                <!-- Sẽ được render bằng JS -->
+            </div>
+
+            <!-- Gợi ý lật bài nếu chưa lật hết -->
+            <p id="flip-hint" class="text-sm text-goldLight/80 animate-pulse mb-8">
+                ✦ Chạm vào từng lá bài để lật mở thông điệp ✦
+            </p>
+
+            <!-- Khu vực luận giải chi tiết -->
+            <div id="interpretation-container" class="hidden w-full max-w-4xl space-y-6 mb-10 fade-in-up">
+                <!-- Nội dung luận giải từng lá sẽ được render ở đây -->
+            </div>
+
+            <!-- Nút Xem lại / Trải bài mới -->
+            <div class="text-center mt-2 mb-8">
+                <button type="button" onclick="resetReading()" class="px-7 py-3 rounded-full border border-gold/60 bg-nebula/80 text-goldLight hover:bg-gold hover:text-night font-medium transition-all duration-300 inline-flex items-center gap-2 cursor-pointer shadow-lg">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                    <span>Xem Lại / Trải Bài Mới</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-auto pt-8 text-center text-xs text-slate-500 border-t border-gold/10">
+            <p>Huyền Bí Tarot • Chỉ mang tính chất tham khảo, chiêm nghiệm và định hướng tâm hồn.</p>
+        </footer>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. HIỆU ỨNG BẦU TRỜI SAO LẤP LÁNH (CANVAS)
+           ========================================================================== */
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const numStars = Math.floor((canvas.width * canvas.height) / 9000);
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.4 + 0.3,
+                    alpha: Math.random(),
+                    delta: (Math.random() * 0.015 + 0.004) * (Math.random() < 0.5 ? 1 : -1),
+                    isGold: Math.random() < 0.25
+                });
+            }
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let star of stars) {
+                star.alpha += star.delta;
+                if (star.alpha <= 0.1 || star.alpha >= 0.95) {
+                    star.delta = -star.delta;
+                }
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = star.isGold 
+                    ? `rgba(245, 223, 156, ${star.alpha})` 
+                    : `rgba(226, 232, 240, ${star.alpha * 0.7})`;
+                ctx.fill();
+            }
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        animateStars();
+
+        /* ==========================================================================
+           2. ĐỒ HỌA SVG MẶT SAU & BIỂU TƯỢNG ĐỘC BẢN CHO 22 LÁ ẨN CHÍNH
+           ========================================================================== */
+        const CARD_BACK_SVG = `
+            <svg viewBox="0 0 160 260" class="w-full h-full p-2" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f5df9c"/>
+                        <stop offset="50%" stop-color="#d4af37"/>
+                        <stop offset="100%" stop-color="#997a1f"/>
+                    </linearGradient>
+                </defs>
+                <!-- Khung viền kép -->
+                <rect x="4" y="4" width="152" height="252" rx="8" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+                <rect x="10" y="10" width="140" height="240" rx="5" fill="none" stroke="url(#goldGrad)" stroke-width="0.7" stroke-dasharray="3 2"/>
+                <!-- Họa tiết 4 góc -->
+                <circle cx="16" cy="16" r="2.5" fill="url(#goldGrad)"/>
+                <circle cx="144" cy="16" r="2.5" fill="url(#goldGrad)"/>
+                <circle cx="16" cy="244" r="2.5" fill="url(#goldGrad)"/>
+                <circle cx="144" cy="244" r="2.5" fill="url(#goldGrad)"/>
+                <!-- Mặt trăng trên và dưới -->
+                <path d="M80 28 A12 12 0 1 0 80 52 A9 9 0 1 1 80 28 Z" fill="url(#goldGrad)" opacity="0.85"/>
+                <path d="M80 232 A12 12 0 1 1 80 208 A9 9 0 1 0 80 232 Z" fill="url(#goldGrad)" opacity="0.85"/>
+                <!-- Hình học thiêng liêng trung tâm -->
+                <circle cx="80" cy="130" r="46" fill="none" stroke="url(#goldGrad)" stroke-width="1"/>
+                <circle cx="80" cy="130" r="38" fill="none" stroke="url(#goldGrad)" stroke-width="0.6" stroke-dasharray="2 3"/>
+                <polygon points="80,86 118,152 42,152" fill="none" stroke="url(#goldGrad)" stroke-width="1" opacity="0.8"/>
+                <polygon points="80,174 118,108 42,108" fill="none" stroke="url(#goldGrad)" stroke-width="1" opacity="0.8"/>
+                <!-- Ngôi sao 8 cánh trung tâm -->
+                <path d="M80 105 L85 125 L105 130 L85 135 L80 155 L75 135 L55 130 L75 125 Z" fill="url(#goldGrad)"/>
+                <circle cx="80" cy="130" r="4" fill="#0b081c"/>
+                <!-- Các chấm sao nhỏ -->
+                <circle cx="35" cy="70" r="1.5" fill="#f5df9c"/>
+                <circle cx="125" cy="70" r="1.5" fill="#f5df9c"/>
+                <circle cx="35" cy="190" r="1.5" fill="#f5df9c"/>
+                <circle cx="125" cy="190" r="1.5" fill="#f5df9c"/>
+            </svg>
+        `;
+
+        // Chèn SVG mặt sau vào các lá bài xào sẵn
+        document.getElementById('shuffle-card-1').innerHTML = CARD_BACK_SVG;
+        document.getElementById('shuffle-card-2').innerHTML = CARD_BACK_SVG;
+        document.getElementById('shuffle-card-3').innerHTML = CARD_BACK_SVG;
+
+        /* ==========================================================================
+           3. DỮ LIỆU ĐẦY ĐỦ 22 LÁ ẨN CHÍNH (MAJOR ARCANA) TIẾNG VIỆT
+           ========================================================================== */
+        const MAJOR_ARCANA = [
+            {
+                id: 0,
+                roman: "0",
+                nameEn: "The Fool",
+                nameVi: "Chàng Khờ",
+                keywordsUp: "Khởi đầu mới, Tự do, Ngây thơ, Phiêu lưu",
+                keywordsRev: "Liều lĩnh, Thiếu suy nghĩ, Do dự, Sợ rủi ro",
+                meaningUp: "Một hành trình hoàn toàn mới đang mở ra trước mắt bạn với vô vàn tiềm năng. Đây là lúc để buông bỏ những định kiến cũ, tin tưởng vào trực giác và bước đi với tâm thế cởi mở, không sợ hãi.",
+                meaningRev: "Bạn có thể đang hành động quá vội vàng mà chưa lường trước hậu quả, hoặc ngược lại, đang quá sợ hãi sự thay đổi nên chần chừ không dám bước ra khỏi vùng an toàn.",
+                advice: "Hãy dũng cảm đón nhận cơ hội mới, nhưng đừng quên giữ sự tỉnh táo cơ bản để bảo vệ chính mình.",
+                svg: `<circle cx="50" cy="30" r="14" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.15)"/><path d="M50 10V13M50 47V50M30 30H33M67 30H70M36 16L38 18M62 42L64 44M64 16L62 18M38 42L36 44" stroke="#d4af37" stroke-width="1.5"/><path d="M20 82 L48 56 L62 68 L80 82" stroke="#d4af37" stroke-width="2" fill="none"/><circle cx="50" cy="65" r="4" fill="#f5df9c"/>`
+            },
+            {
+                id: 1,
+                roman: "I",
+                nameEn: "The Magician",
+                nameVi: "Nhà Ảo Thuật",
+                keywordsUp: "Sáng tạo, Ý chí, Khả năng biến hóa, Hành động",
+                keywordsRev: "Thao túng, Thiếu tự tin, Lãng phí tài năng",
+                meaningUp: "Bạn đang nắm giữ đầy đủ mọi công cụ, kỹ năng và nguồn lực cần thiết để biến ý tưởng thành hiện thực. Sức mạnh tập trung và ý chí kiên định sẽ giúp bạn đạt được thành công rực rỡ.",
+                meaningRev: "Năng lượng của bạn đang bị phân tán hoặc bạn đang nghi ngờ năng lực bản thân. Cũng cần cẩn trọng trước những lời hứa hẹn thiếu thực tế từ người khác.",
+                advice: "Đừng chỉ suy nghĩ, hãy bắt tay vào hành động ngay bây giờ. Bạn có đủ khả năng để làm chủ tình thế.",
+                svg: `<path d="M32 25 C32 16, 48 16, 50 25 C52 34, 68 34, 68 25 C68 16, 52 16, 50 25 C48 34, 32 34, 32 25 Z" stroke="#f5df9c" stroke-width="2" fill="none"/><line x1="50" y1="42" x2="50" y2="82" stroke="#d4af37" stroke-width="2.5"/><path d="M50 38 L54 45 L46 45 Z" fill="#f5df9c"/><circle cx="30" cy="62" r="4" stroke="#d4af37" fill="none"/><circle cx="70" cy="62" r="4" stroke="#d4af37" fill="none"/>`
+            },
+            {
+                id: 2,
+                roman: "II",
+                nameEn: "The High Priestess",
+                nameVi: "Nữ Tư Tế",
+                keywordsUp: "Trực giác, Bí ẩn, Tri thức nội tâm, Tĩnh lặng",
+                keywordsRev: "Bỏ qua trực giác, Bí mật bị lộ, Bất an",
+                meaningUp: "Câu trả lời bạn tìm kiếm không nằm ở thế giới ồn ào bên ngoài mà ẩn sâu trong trực giác của bạn. Có những sự thật chưa lộ diện hoàn toàn, hãy quan sát trong tĩnh lặng thay vì vội vàng phán xét.",
+                meaningRev: "Bạn đang để lý trí hoặc lời nói của người khác lấn át tiếng nói bên trong mình. Hãy cẩn thận với những thông tin nửa vời hoặc sự thiếu chân thành.",
+                advice: "Hãy dành thời gian ở một mình, lắng nghe giấc mơ và cảm nhận đầu tiên của trái tim.",
+                svg: `<rect x="24" y="20" width="8" height="62" stroke="#d4af37" stroke-width="1.5" fill="rgba(212,175,55,0.1)"/><rect x="68" y="20" width="8" height="62" stroke="#d4af37" stroke-width="1.5" fill="rgba(212,175,55,0.1)"/><path d="M55 32 A15 15 0 1 0 55 62 A11 11 0 1 1 55 32 Z" fill="#f5df9c"/><circle cx="50" cy="72" r="3" fill="#d4af37"/>`
+            },
+            {
+                id: 3,
+                roman: "III",
+                nameEn: "The Empress",
+                nameVi: "Nữ Hoàng",
+                keywordsUp: "Trù phú, Yêu thương, Sáng tạo, Nuôi dưỡng",
+                keywordsRev: "Phụ thuộc, Cạn kiệt cảm xúc, Bỏ bê bản thân",
+                meaningUp: "Năng lượng của sự sinh sôi, thịnh vượng và vẻ đẹp đang bao quanh bạn. Đây là giai đoạn tuyệt vời cho tình yêu, gia đình, các dự án nghệ thuật và tận hưởng những điều tốt đẹp của cuộc sống.",
+                meaningRev: "Bạn có thể đang cho đi quá nhiều mà quên chăm sóc chính mình, hoặc cảm thấy bế tắc trong sự sáng tạo và tình cảm.",
+                advice: "Hãy yêu thương bản thân, kết nối với thiên nhiên và nuôi dưỡng những hạt giống bạn đã gieo.",
+                svg: `<circle cx="50" cy="40" r="16" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.15)"/><line x1="50" y1="56" x2="50" y2="82" stroke="#d4af37" stroke-width="2"/><line x1="38" y1="69" x2="62" y2="69" stroke="#d4af37" stroke-width="2"/><path d="M35 22 L42 14 L50 20 L58 14 L65 22" stroke="#f5df9c" stroke-width="1.5" fill="none"/>`
+            },
+            {
+                id: 4,
+                roman: "IV",
+                nameEn: "The Emperor",
+                nameVi: "Hoàng Đế",
+                keywordsUp: "Quyền lực, Ổn định, Kỷ luật, Bảo vệ",
+                keywordsRev: "Độc đoán, Cứng nhắc, Thiếu kiểm soát",
+                meaningUp: "Sự vững chắc, trật tự và bản lĩnh lãnh đạo là chìa khóa thành công lúc này. Bạn cần thiết lập ranh giới rõ ràng, lập kế hoạch thực tế và kiên trì thực hiện đến cùng.",
+                meaningRev: "Sự bảo thủ hoặc mong muốn kiểm soát quá mức đang gây ra căng thẳng. Hoặc bạn đang thiếu kỷ luật trong việc quản lý cuộc sống của mình.",
+                advice: "Hãy dùng lý trí sắc bén kết hợp với tinh thần trách nhiệm để xây dựng nền tảng bền vững.",
+                svg: `<path d="M25 65 L25 35 L38 48 L50 28 L62 48 L75 35 L75 65 Z" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.15)"/><line x1="25" y1="74" x2="75" y2="74" stroke="#d4af37" stroke-width="2.5"/><circle cx="50" cy="52" r="4" fill="#f5df9c"/>`
+            },
+            {
+                id: 5,
+                roman: "V",
+                nameEn: "The Hierophant",
+                nameVi: "Giáo Hoàng",
+                keywordsUp: "Truyền thống, Học hỏi, Dẫn dắt, Niềm tin",
+                keywordsRev: "Phá cách, Nghi ngờ quy chuẩn, Tự do tư tưởng",
+                meaningUp: "Lá bài nhấn mạnh giá trị của tri thức, đạo đức và sự học hỏi từ những người đi trước. Một lời khuyên từ người thầy, chuyên gia hoặc sự gắn kết với tập thể sẽ mang lại lợi ích lớn.",
+                meaningRev: "Bạn đang muốn thoát khỏi những khuôn khổ cũ kỹ để tìm con đường riêng cho mình. Đừng để sự nổi loạn nhất thời làm mờ mắt trước những giá trị cốt lõi.",
+                advice: "Hãy giữ tâm thế khiêm tốn để học hỏi, đồng thời sống đúng với hệ giá trị chân chính của bạn.",
+                svg: `<line x1="50" y1="18" x2="50" y2="82" stroke="#f5df9c" stroke-width="2.5"/><line x1="38" y1="30" x2="62" y2="30" stroke="#d4af37" stroke-width="2"/><line x1="32" y1="44" x2="68" y2="44" stroke="#d4af37" stroke-width="2"/><line x1="40" y1="58" x2="60" y2="58" stroke="#d4af37" stroke-width="2"/><circle cx="50" cy="18" r="3" fill="#f5df9c"/>`
+            },
+            {
+                id: 6,
+                roman: "VI",
+                nameEn: "The Lovers",
+                nameVi: "Đôi Tình Nhân",
+                keywordsUp: "Tình yêu, Hòa hợp, Lựa chọn từ trái tim",
+                keywordsRev: "Mất cân bằng, Mâu thuẫn, Lựa chọn sai lầm",
+                meaningUp: "Biểu tượng của sự gắn kết sâu sắc, thấu hiểu và tình yêu chân thành. Ngoài ra, lá bài còn báo hiệu một ngã rẽ quan trọng đòi hỏi bạn phải đưa ra lựa chọn trung thực với trái tim mình.",
+                meaningRev: "Có sự lệch nhịp trong mối quan hệ hoặc sự giằng xé nội tâm khi đứng trước quyết định. Bạn có thể đang né tránh trách nhiệm cho lựa chọn của mình.",
+                advice: "Hãy chọn điều khiến tâm hồn bạn bình yên và đồng điệu, đừng chọn vì sự thỏa hiệp tạm thời.",
+                svg: `<path d="M50 76 C22 58, 20 34, 35 28 C43 25, 48 31, 50 36 C52 31, 57 25, 65 28 C80 34, 78 58, 50 76 Z" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.18)"/><circle cx="50" cy="20" r="5" fill="#d4af37"/>`
+            },
+            {
+                id: 7,
+                roman: "VII",
+                nameEn: "The Chariot",
+                nameVi: "Cỗ Xe Chiến Thắng",
+                keywordsUp: "Quyết tâm, Chiến thắng, Tiến về phía trước",
+                keywordsRev: "Mất phương hướng, Nóng vội, Trở ngại",
+                meaningUp: "Thời điểm để bứt phá mạnh mẽ! Với ý chí sắt đá và khả năng kiểm soát cảm xúc tốt, bạn sẽ vượt qua mọi chướng ngại vật để chạm tới mục tiêu đã đề ra.",
+                meaningRev: "Bạn đang cố gắng kiểm soát mọi thứ quá mức hoặc đang bị phân tán mục tiêu. Việc hấp tấp lúc này có thể dẫn đến sai sót không đáng có.",
+                advice: "Hãy giữ vững tay lái, tập trung cao độ vào đích đến và đừng để những yếu tố bên lề làm lung lay.",
+                svg: `<polygon points="50,18 76,68 24,68" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.12)"/><circle cx="30" cy="74" r="7" stroke="#d4af37" stroke-width="2" fill="none"/><circle cx="70" cy="74" r="7" stroke="#d4af37" stroke-width="2" fill="none"/><path d="M50 32 L54 44 L46 44 Z" fill="#f5df9c"/>`
+            },
+            {
+                id: 8,
+                roman: "VIII",
+                nameEn: "Strength",
+                nameVi: "Sức Mạnh",
+                keywordsUp: "Can đảm, Kiên nhẫn, Lòng trắc ẩn, Nội lực",
+                keywordsRev: "Yếu đuối, Tự ti, Mất bình tĩnh",
+                meaningUp: "Sức mạnh đích thực không đến từ sự cưỡng ép mà từ sự dịu dàng, kiên nhẫn và bản lĩnh nội tâm. Bạn hoàn toàn đủ sức cảm hóa những tình huống khó khăn nhất bằng sự bình tĩnh.",
+                meaningRev: "Nỗi sợ hãi hoặc sự mệt mỏi đang khiến bạn nghi ngờ chính mình. Hãy cẩn thận để cơn nóng giận không kiểm soát được lời nói và hành động.",
+                advice: "Hãy lấy nhu thắng cương, đối xử dịu dàng với cả bản thân lẫn những người xung quanh.",
+                svg: `<circle cx="50" cy="54" r="22" stroke="#d4af37" stroke-width="2" fill="rgba(212,175,55,0.1)"/><path d="M36 22 C36 16, 48 16, 50 22 C52 28, 64 28, 64 22 C64 16, 52 16, 50 22 C48 28, 36 28, 36 22 Z" stroke="#f5df9c" stroke-width="1.8" fill="none"/><path d="M50 40 L54 50 L64 54 L54 58 L50 68 L46 58 L36 54 L46 50 Z" fill="#f5df9c"/>`
+            },
+            {
+                id: 9,
+                roman: "IX",
+                nameEn: "The Hermit",
+                nameVi: "Ẩn Sĩ",
+                keywordsUp: "Chiêm nghiệm, Tìm kiếm chân lý, Độc lập",
+                keywordsRev: "Cô độc, Tự cô lập, Trốn tránh thực tại",
+                meaningUp: "Đây là khoảng lặng quý giá để bạn tạm lùi lại khỏi sự xô bồ, soi rọi vào bên trong và tìm kiếm câu trả lời đích thực. Sự trưởng thành sâu sắc sẽ đến từ những giây phút tĩnh tâm này.",
+                meaningRev: "Bạn có thể đang khép lòng quá mức hoặc cảm thấy cô đơn giữa đám đông. Đừng từ chối sự giúp đỡ chân thành khi bạn thực sự cần.",
+                advice: "Hãy chậm lại một nhịp, thắp sáng ngọn đèn trí tuệ bên trong trước khi đưa ra quyết định lớn.",
+                svg: `<polygon points="50,20 66,44 50,68 34,44" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.15)"/><path d="M50 34 L53 41 L60 44 L53 47 L50 54 L47 47 L40 44 L47 41 Z" fill="#f5df9c"/><line x1="50" y1="68" x2="50" y2="82" stroke="#d4af37" stroke-width="2"/>`
+            },
+            {
+                id: 10,
+                roman: "X",
+                nameEn: "Wheel of Fortune",
+                nameVi: "Bánh Xe Số Phận",
+                keywordsUp: "Bước ngoặt, Vận may, Chu kỳ mới, Định mệnh",
+                keywordsRev: "Trì trệ, Kháng cự thay đổi, Vận xui tạm thời",
+                meaningUp: "Bánh xe cuộc đời đang xoay chuyển theo chiều hướng tích cực! Những cơ hội bất ngờ, sự trùng hợp kỳ diệu và một chương mới đầy hứa hẹn đang gõ cửa cuộc sống của bạn.",
+                meaningRev: "Bạn có thể gặp vài sự chậm trễ hoặc cảm thấy mọi thứ nằm ngoài tầm kiểm soát. Hãy nhớ rằng mọi khó khăn đều chỉ là một giai đoạn ngắn của chu kỳ.",
+                advice: "Hãy linh hoạt thích nghi với dòng chảy của vũ trụ và nắm bắt cơ hội ngay khi nó xuất hiện.",
+                svg: `<circle cx="50" cy="50" r="28" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.1)"/><circle cx="50" cy="50" r="10" stroke="#d4af37" stroke-width="1.5" fill="none"/><line x1="50" y1="22" x2="50" y2="78" stroke="#d4af37" stroke-width="1.5"/><line x1="22" y1="50" x2="78" y2="50" stroke="#d4af37" stroke-width="1.5"/><line x1="30" y1="30" x2="70" y2="70" stroke="#d4af37" stroke-width="1.2"/><line x1="70" y1="30" x2="30" y2="70" stroke="#d4af37" stroke-width="1.2"/>`
+            },
+            {
+                id: 11,
+                roman: "XI",
+                nameEn: "Justice",
+                nameVi: "Công Lý",
+                keywordsUp: "Công bằng, Sự thật, Luật nhân quả, Minh bạch",
+                keywordsRev: "Thiếu công bằng, Thiên vị, Trốn tránh sự thật",
+                meaningUp: "Sự thật sẽ được sáng tỏ và bạn sẽ nhận lại đúng những gì mình đã gieo trồng. Mọi vấn đề liên quan đến giấy tờ, hợp đồng hoặc quyết định quan trọng cần được xử lý thật khách quan và công minh.",
+                meaningRev: "Bạn có thể đang cảm thấy bị đối xử bất công hoặc chính bạn đang nhìn nhận vấn đề một cách cảm tính, thiếu khách quan.",
+                advice: "Hãy hành xử trung thực, rõ ràng và sẵn sàng chịu trách nhiệm với mọi lựa chọn của mình.",
+                svg: `<line x1="50" y1="20" x2="50" y2="80" stroke="#f5df9c" stroke-width="2"/><line x1="24" y1="34" x2="76" y2="34" stroke="#d4af37" stroke-width="2"/><path d="M24 34 L16 54 H32 Z" stroke="#f5df9c" stroke-width="1.5" fill="rgba(212,175,55,0.15)"/><path d="M76 34 L68 54 H84 Z" stroke="#f5df9c" stroke-width="1.5" fill="rgba(212,175,55,0.15)"/><line x1="36" y1="80" x2="64" y2="80" stroke="#d4af37" stroke-width="2.5"/>`
+            },
+            {
+                id: 12,
+                roman: "XII",
+                nameEn: "The Hanged Man",
+                nameVi: "Người Treo Ngược",
+                keywordsUp: "Góc nhìn mới, Tạm dừng, Buông bỏ, Kiên nhẫn",
+                keywordsRev: "Bế tắc, Cố chấp, Hy sinh vô ích",
+                meaningUp: "Mọi thứ có vẻ đang chững lại, nhưng đây không phải là thất bại mà là cơ hội để bạn nhìn nhận vấn đề từ một góc độ hoàn toàn khác. Đôi khi, buông bỏ sự kiểm soát lại mở ra lối thoát bất ngờ.",
+                meaningRev: "Bạn đang cố gắng bám víu vào một điều đã không còn phù hợp, khiến bản thân rơi vào trạng thái mệt mỏi và trì trệ.",
+                advice: "Đừng vội cưỡng cầu. Hãy thay đổi cách nhìn, bạn sẽ thấy món quà ẩn giấu sau sự chờ đợi này.",
+                svg: `<line x1="24" y1="22" x2="76" y2="22" stroke="#d4af37" stroke-width="2.5"/><line x1="50" y1="22" x2="50" y2="56" stroke="#f5df9c" stroke-width="2"/><circle cx="50" cy="68" r="11" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.2)"/><path d="M38 40 L50 52 L62 40" stroke="#d4af37" stroke-width="1.5" fill="none"/>`
+            },
+            {
+                id: 13,
+                roman: "XIII",
+                nameEn: "Death",
+                nameVi: "Tử Thần (Chuyển Hóa)",
+                keywordsUp: "Kết thúc, Tái sinh, Chuyển hóa mạnh mẽ",
+                keywordsRev: "Sợ thay đổi, Lưu luyến quá khứ, Trì hoãn",
+                meaningUp: "Đừng lo lắng vì tên lá bài! Đây là biểu tượng của sự kết thúc tất yếu để nhường chỗ cho một khởi đầu mới tươi sáng hơn. Một giai đoạn cũ đang khép lại để bạn lột xác và trưởng thành.",
+                meaningRev: "Bạn đang cố níu giữ những thói quen, mối quan hệ hoặc tư duy đã lỗi thời, làm chậm quá trình tái sinh tự nhiên của chính mình.",
+                advice: "Hãy dũng cảm khép lại cánh cửa quá khứ để đón ánh bình minh của chương mới.",
+                svg: `<path d="M28 74 Q50 20 74 30 Q48 36 42 74" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.15)"/><circle cx="66" cy="66" r="10" stroke="#d4af37" stroke-width="1.5" fill="none"/><path d="M66 56 V76 M56 66 H76" stroke="#d4af37" stroke-width="1"/>`
+            },
+            {
+                id: 14,
+                roman: "XIV",
+                nameEn: "Temperance",
+                nameVi: "Sự Tiết Độ",
+                keywordsUp: "Cân bằng, Chữa lành, Kiên nhẫn, Hòa hợp",
+                keywordsRev: "Cực đoan, Mất cân bằng, Nóng nảy",
+                meaningUp: "Sự bình yên, chữa lành và hài hòa đang trở lại với cuộc sống của bạn. Bằng cách kết hợp khéo léo các yếu tố đối lập và giữ thái độ điềm tĩnh, bạn sẽ tìm thấy điểm cân bằng hoàn hảo.",
+                meaningRev: "Bạn có thể đang làm việc quá sức, phản ứng thái quá hoặc thiếu kiên nhẫn trong một mối quan hệ hay dự án.",
+                advice: "Hãy điều chỉnh lại nhịp sống, tránh mọi thái cực và tin vào tiến trình tự nhiên của thời gian.",
+                svg: `<path d="M24 30 H44 L34 48 Z" stroke="#f5df9c" stroke-width="1.8" fill="rgba(212,175,55,0.15)"/><path d="M56 72 H76 L66 54 Z" stroke="#f5df9c" stroke-width="1.8" fill="rgba(212,175,55,0.15)"/><path d="M36 46 C46 50, 54 50, 64 56" stroke="#d4af37" stroke-width="2" stroke-dasharray="3 2" fill="none"/>`
+            },
+            {
+                id: 15,
+                roman: "XV",
+                nameEn: "The Devil",
+                nameVi: "Ác Quỷ",
+                keywordsUp: "Cám dỗ, Ràng buộc, Đam mê, Bóng tối nội tâm",
+                keywordsRev: "Giải thoát, Tỉnh thức, Phá vỡ xiềng xích",
+                meaningUp: "Lá bài cảnh báo về những cám dỗ vật chất, thói quen không lành mạnh hoặc sự phụ thuộc cảm xúc đang trói buộc bạn. Đôi khi, xiềng xích lớn nhất lại do chính nỗi sợ của bạn tạo ra.",
+                meaningRev: "Tin vui là bạn đang bắt đầu nhận ra những giới hạn độc hại và có đủ sức mạnh để tự giải phóng bản thân, giành lại quyền làm chủ cuộc sống.",
+                advice: "Hãy nhìn thẳng vào những điều đang kiểm soát mình và dũng cảm nói lời từ chối.",
+                svg: `<polygon points="50,78 24,30 76,30" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.12)"/><circle cx="50" cy="48" r="10" stroke="#d4af37" stroke-width="1.5" fill="none"/><path d="M32 22 Q40 30 44 26 M68 22 Q60 30 56 26" stroke="#f5df9c" stroke-width="2" fill="none"/>`
+            },
+            {
+                id: 16,
+                roman: "XVI",
+                nameEn: "The Tower",
+                nameVi: "Tòa Tháp",
+                keywordsUp: "Biến cố bất ngờ, Thức tỉnh, Phá vỡ ảo tưởng",
+                keywordsRev: "Tránh được khủng hoảng, Sợ sụp đổ, Thay đổi ngầm",
+                meaningUp: "Một sự thay đổi đột ngột có thể xảy ra để phá vỡ những nền tảng vốn đã lung lay hoặc những ảo tưởng không còn đúng đắn. Dù ban đầu có chút chao đảo, nhưng đây là sự giải phóng cần thiết để bạn xây dựng lại vững chắc hơn.",
+                meaningRev: "Bạn đang cảm nhận được sự thay đổi cần thiết nhưng cố gắng trì hoãn nó. Hãy chủ động cải tổ trước khi hoàn cảnh buộc bạn phải làm vậy.",
+                advice: "Hãy giữ bình tĩnh đón nhận sự thật; sau cơn giông, bầu trời sẽ trở nên quang đãng hơn bao giờ hết.",
+                svg: `<rect x="38" y="34" width="24" height="46" stroke="#d4af37" stroke-width="2" fill="rgba(212,175,55,0.12)"/><path d="M34 34 L42 24 L50 30 L58 24 L66 34" stroke="#f5df9c" stroke-width="2" fill="none"/><path d="M72 18 L54 40 L64 42 L46 62" stroke="#f5df9c" stroke-width="2.5" fill="none"/>`
+            },
+            {
+                id: 17,
+                roman: "XVII",
+                nameEn: "The Star",
+                nameVi: "Ngôi Sao",
+                keywordsUp: "Hy vọng, Chữa lành, Cảm hứng, Niềm tin",
+                keywordsRev: "Thất vọng, Mất niềm tin, Cạn năng lượng",
+                meaningUp: "Ánh sáng của hy vọng, sự thanh thản và phép màu đang soi rọi con đường của bạn. Sau những thử thách đã qua, bạn đang bước vào giai đoạn hồi phục tuyệt vời và tràn đầy cảm hứng sống.",
+                meaningRev: "Bạn có thể đang cảm thấy hơi nản lòng hoặc hoài nghi về tương lai. Đừng quên rằng ánh sáng vẫn luôn ở đó, chỉ cần bạn ngẩng đầu lên nhìn.",
+                advice: "Hãy giữ vững niềm tin vào bản thân và vũ trụ; những điều tốt đẹp nhất đang trên đường đến.",
+                svg: `<path d="M50 18 L56 42 L80 48 L56 54 L50 78 L44 54 L20 48 L44 42 Z" stroke="#f5df9c" stroke-width="1.8" fill="rgba(245,223,156,0.22)"/><circle cx="28" cy="26" r="2.5" fill="#d4af37"/><circle cx="72" cy="26" r="2.5" fill="#d4af37"/><circle cx="28" cy="70" r="2.5" fill="#d4af37"/><circle cx="72" cy="70" r="2.5" fill="#d4af37"/>`
+            },
+            {
+                id: 18,
+                roman: "XVIII",
+                nameEn: "The Moon",
+                nameVi: "Mặt Trăng",
+                keywordsUp: "Tiềm thức, Ảo ảnh, Trực giác, Nỗi sợ ẩn giấu",
+                keywordsRev: "Sáng tỏ, Vượt qua nỗi sợ, Giải tỏa hiểu lầm",
+                meaningUp: "Mọi thứ hiện tại có thể chưa hoàn toàn rõ ràng như vẻ bề ngoài. Những cảm xúc sâu kín, nỗi lo mơ hồ hoặc sự hiểu lầm có thể khiến bạn bối rối. Đừng vội kết luận khi màn sương chưa tan.",
+                meaningRev: "Màn sương mờ đang dần tan biến, những bí mật hoặc hiểu lầm sắp được làm sáng tỏ, giúp bạn trút bỏ gánh nặng lo âu trong lòng.",
+                advice: "Hãy đi chậm lại, kiểm chứng thông tin kỹ càng và lắng nghe trực giác thay vì để nỗi sợ dẫn dắt.",
+                svg: `<path d="M58 22 A26 26 0 1 0 58 74 A20 20 0 1 1 58 22 Z" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.2)"/><path d="M22 80 Q36 74 50 80 T78 80" stroke="#d4af37" stroke-width="1.5" fill="none"/>`
+            },
+            {
+                id: 19,
+                roman: "XIX",
+                nameEn: "The Sun",
+                nameVi: "Mặt Trời",
+                keywordsUp: "Niềm vui, Thành công, Rực rỡ, Tích cực",
+                keywordsRev: "Chậm thành công, Thiếu tự tin tạm thời, Quá lạc quan",
+                meaningUp: "Một trong những lá bài rực rỡ và tích cực nhất! Thành công, hạnh phúc, sức khỏe và sự rõ ràng đang tràn ngập cuộc sống của bạn. Mọi nỗ lực chân thành đều sẽ được đền đáp xứng đáng.",
+                meaningRev: "Niềm vui và thành công vẫn ở phía trước, chỉ là bạn đang hơi mệt mỏi hoặc chưa nhìn thấy hết giá trị tuyệt vời mà mình đang có.",
+                advice: "Hãy tự tin tỏa sáng, chia sẻ năng lượng ấm áp và tận hưởng trọn vẹn khoảnh khắc hiện tại.",
+                svg: `<circle cx="50" cy="50" r="18" stroke="#f5df9c" stroke-width="2.2" fill="rgba(245,223,156,0.25)"/><path d="M50 18V26M50 74V82M18 50H26M74 50H82M27 27L33 33M67 67L73 73M73 27L67 33M33 67L27 73" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>`
+            },
+            {
+                id: 20,
+                roman: "XX",
+                nameEn: "Judgement",
+                nameVi: "Phán Xét (Thức Tỉnh)",
+                keywordsUp: "Thức tỉnh, Tha thứ, Bước ngoặt, Tiếng gọi nội tâm",
+                keywordsRev: "Tự trách, Chần chừ, Bỏ lỡ cơ hội",
+                meaningUp: "Bạn đang đứng trước một khoảnh khắc thức tỉnh quan trọng. Đã đến lúc tha thứ cho những sai lầm trong quá khứ, nhìn nhận rõ sứ mệnh của bản thân và bước lên một tầm cao mới.",
+                meaningRev: "Sự tự phê phán quá khắt khe hoặc nỗi sợ bị người khác đánh giá đang kìm hãm bạn tiến bước.",
+                advice: "Hãy lắng nghe tiếng gọi sâu thẳm trong tâm hồn và sẵn sàng đón nhận sự đổi mới.",
+                svg: `<path d="M50 22 L62 46 L50 40 L38 46 Z" fill="#f5df9c"/><path d="M22 52 Q50 38 78 52" stroke="#d4af37" stroke-width="2" fill="none"/><path d="M30 66 Q50 56 70 66" stroke="#d4af37" stroke-width="1.5" fill="none"/><circle cx="50" cy="76" r="4" fill="#f5df9c"/>`
+            },
+            {
+                id: 21,
+                roman: "XXI",
+                nameEn: "The World",
+                nameVi: "Thế Giới",
+                keywordsUp: "Viên mãn, Hoàn thành, Thành tựu, Hành trình mới",
+                keywordsRev: "Chưa trọn vẹn, Còn dang dở, Thiếu bước cuối",
+                meaningUp: "Sự hoàn thiện rực rỡ và viên mãn! Một chu kỳ quan trọng trong cuộc đời bạn đang khép lại với những thành tựu đáng tự hào. Bạn đã tích lũy đủ trải nghiệm để sẵn sàng cho những chân trời rộng lớn hơn.",
+                meaningRev: "Bạn đã đi rất gần đến đích nhưng vẫn còn một vài chi tiết nhỏ cần hoàn tất. Đừng bỏ cuộc ở chặng cuối cùng.",
+                advice: "Hãy ăn mừng những gì bạn đã đạt được và tự tin mở rộng tầm nhìn ra thế giới rộng lớn.",
+                svg: `<ellipse cx="50" cy="50" rx="24" ry="32" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.12)"/><circle cx="50" cy="50" r="10" stroke="#d4af37" stroke-width="1.5" fill="none"/><circle cx="24" cy="24" r="3" fill="#d4af37"/><circle cx="76" cy="24" r="3" fill="#d4af37"/><circle cx="24" cy="76" r="3" fill="#d4af37"/><circle cx="76" cy="76" r="3" fill="#d4af37"/>`
+            }
+        ];
+
+        /* ==========================================================================
+           4. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG
+           ========================================================================== */
+        let state = {
+            spreadCount: 1,       // 1 hoặc 3 lá
+            topic: '',
+            question: '',
+            shuffledDeck: [],
+            selectedCards: [],    // Mảng chứa { card, isReversed, flipped }
+        };
+
+        // Chọn chủ đề nhanh
+        function selectTopic(topicName, defaultQuestion) {
+            state.topic = topicName;
+            const input = document.getElementById('question-input');
+            input.value = defaultQuestion;
+            input.focus();
+        }
+
+        // Chọn kiểu trải bài (1 lá hoặc 3 lá)
+        function selectSpread(count) {
+            state.spreadCount = count;
+            const btn1 = document.getElementById('spread-1');
+            const btn3 = document.getElementById('spread-3');
+
+            if (count === 1) {
+                btn1.className = "spread-btn text-left p-4 rounded-xl border-2 border-gold bg-gold/15 transition-all relative overflow-hidden group";
+                btn3.className = "spread-btn text-left p-4 rounded-xl border border-gold/30 bg-night/50 hover:border-gold/70 transition-all relative overflow-hidden group";
+            } else {
+                btn3.className = "spread-btn text-left p-4 rounded-xl border-2 border-gold bg-gold/15 transition-all relative overflow-hidden group";
+                btn1.className = "spread-btn text-left p-4 rounded-xl border border-gold/30 bg-night/50 hover:border-gold/70 transition-all relative overflow-hidden group";
+            }
+        }
+
+        // Thuật toán Fisher-Yates xào bài ngẫu nhiên chuẩn xác
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Bắt đầu quá trình xào bài
+        function startShuffling() {
+            state.question = document.getElementById('question-input').value.trim();
+            state.selectedCards = [];
+            state.shuffledDeck = shuffleArray(MAJOR_ARCANA);
+
+            // Chuyển sang màn hình xào bài
+            document.getElementById('setup-section').classList.add('hidden');
+            const shuffleSec = document.getElementById('shuffling-section');
+            shuffleSec.classList.remove('hidden');
+            shuffleSec.classList.add('flex');
+
+            // Sau 1.7 giây chuyển sang màn hình chọn bài
+            setTimeout(() => {
+                shuffleSec.classList.add('hidden');
+                shuffleSec.classList.remove('flex');
+                renderSelectionDeck();
+            }, 1700);
+        }
+
+        // Render 22 lá bài úp xuống để người dùng tự chọn
+        function renderSelectionDeck() {
+            const selectionSec = document.getElementById('selection-section');
+            selectionSec.classList.remove('hidden');
+            selectionSec.classList.add('flex');
+
+            const qDisplay = document.getElementById('active-question-display');
+            if (state.question) {
+                qDisplay.textContent = `“${state.question}”`;
+                qDisplay.classList.remove('hidden');
+            } else {
+                qDisplay.classList.add('hidden');
+            }
+
+            document.getElementById('remaining-count').textContent = state.spreadCount;
+
+            const deckContainer = document.getElementById('deck-container');
+            deckContainer.innerHTML = '';
+
+            state.shuffledDeck.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'deck-card w-16 h-28 sm:w-20 sm:h-36 md:w-24 md:h-40 card-back rounded-xl relative flex-shrink-0';
+                cardEl.innerHTML = CARD_BACK_SVG;
+                cardEl.setAttribute('aria-label', `Lá bài số ${index + 1}`);
+                cardEl.onclick = () => pickCard(card, cardEl);
+                deckContainer.appendChild(cardEl);
+            });
+        }
+
+        // Xử lý khi người dùng bấm chọn 1 lá bài
+        function pickCard(card, cardElement) {
+            if (state.selectedCards.length >= state.spreadCount) return;
+
+            // Hiệu ứng lá bài bay lên và ẩn khỏi bộ bài
+            cardElement.classList.add('selected-out');
+
+            // Tỷ lệ 35% ra bài Ngược (Reversed)
+            const isReversed = Math.random() < 0.35;
+
+            state.selectedCards.push({
+                card: card,
+                isReversed: isReversed,
+                flipped: false
+            });
+
+            const remaining = state.spreadCount - state.selectedCards.length;
+            document.getElementById('remaining-count').textContent = remaining;
+
+            // Nếu đã chọn đủ số lá, chuyển sang màn hình kết quả
+            if (remaining === 0) {
+                setTimeout(() => {
+                    document.getElementById('selection-section').classList.add('hidden');
+                    document.getElementById('selection-section').classList.remove('flex');
+                    renderResultView();
+                }, 450);
+            }
+        }
+
+        // Render khu vực trưng bày các lá bài đã chọn (chưa lật)
+        function renderResultView() {
+            const resultSec = document.getElementById('result-section');
+            resultSec.classList.remove('hidden');
+            resultSec.classList.add('flex');
+
+            // Hiển thị chủ đề và câu hỏi
+            const badge = document.getElementById('result-topic-badge');
+            if (state.topic) {
+                badge.textContent = `Chủ đề: ${state.topic}`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const qText = document.getElementById('result-question-text');
+            qText.textContent = state.question 
+                ? `“${state.question}”` 
+                : (state.spreadCount === 1 ? 'Thông điệp vũ trụ dành cho bạn' : 'Trải bài Quá khứ – Hiện tại – Tương lai');
+
+            const positions = state.spreadCount === 1 
+                ? ['Thông Điệp Chính'] 
+                : ['Quá Khứ', 'Hiện Tại', 'Tương Lai'];
+
+            const container = document.getElementById('chosen-cards-container');
+            container.innerHTML = '';
+
+            document.getElementById('flip-hint').classList.remove('hidden');
+            document.getElementById('interpretation-container').classList.add('hidden');
+            document.getElementById('interpretation-container').innerHTML = '';
+
+            state.selectedCards.forEach((item, idx) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-center';
+
+                // Nhãn vị trí
+                const label = document.createElement('div');
+                label.className = 'font-serif text-sm sm:text-base uppercase tracking-widest text-goldLight mb-3';
+                label.textContent = positions[idx];
+
+                // Khung 3D của lá bài
+                const scene = document.createElement('div');
+                scene.className = 'card-scene w-44 h-72 sm:w-52 sm:h-84 cursor-pointer group';
+                scene.onclick = () => flipCard(idx);
+
+                const inner = document.createElement('div');
+                inner.id = `card-inner-${idx}`;
+                inner.className = 'tarot-card-inner';
+
+                // Mặt sau
+                const backFace = document.createElement('div');
+                backFace.className = 'card-face card-back transition-shadow duration-300 group-hover:shadow-[0_0_25px_rgba(212,175,55,0.5)]';
+                backFace.innerHTML = CARD_BACK_SVG;
+
+                // Mặt trước
+                const frontFace = document.createElement('div');
+                frontFace.className = 'card-face card-front p-3 flex flex-col justify-between items-center text-center';
+                frontFace.innerHTML = `
+                    <div class="w-full h-full border border-gold/50 rounded-lg p-2.5 flex flex-col justify-between items-center relative">
+                        <!-- Số La Mã & Nhãn Ngược -->
+                        <div class="w-full flex items-center justify-between">
+                            <span class="font-serif text-xs sm:text-sm font-bold text-goldLight">${item.card.roman}</span>
+                            ${item.isReversed 
+                                ? '<span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-950/90 border border-rose-400/50 text-rose-200 font-medium">Ngược</span>' 
+                                : '<span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-400/40 text-emerald-200 font-medium">Xuôi</span>'
+                            }
+                        </div>
+
+                        <!-- Biểu tượng SVG đặc trưng (xoay 180 độ nếu Ngược) -->
+                        <div class="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center my-auto transition-transform duration-500 ${item.isReversed ? 'rotate-180' : ''}">
+                            <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_0_8px_rgba(212,175,55,0.35)]" xmlns="http://www.w3.org/2000/svg">
+                                ${item.card.svg}
+                            </svg>
+                        </div>
+
+                        <!-- Tên lá bài -->
+                        <div class="w-full border-t border-gold/30 pt-2">
+                            <div class="font-serif text-sm sm:text-base font-bold text-goldLight leading-tight">${item.card.nameEn}</div>
+                            <div class="text-[11px] sm:text-xs text-slate-300 mt-0.5 font-light">${item.card.nameVi}</div>
+                        </div>
+                    </div>
+                `;
+
+                inner.appendChild(backFace);
+                inner.appendChild(frontFace);
+                scene.appendChild(inner);
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(scene);
+                container.appendChild(wrapper);
+            });
+        }
+
+        // Lật lá bài 3D
+        function flipCard(index) {
+            const item = state.selectedCards[index];
+            if (item.flipped) return;
+
+            item.flipped = true;
+            const innerEl = document.getElementById(`card-inner-${index}`);
+            innerEl.classList.add('is-flipped');
+
+            // Kiểm tra xem tất cả các lá đã được lật chưa
+            const allFlipped = state.selectedCards.every(c => c.flipped);
+            if (allFlipped) {
+                document.getElementById('flip-hint').classList.add('hidden');
+                setTimeout(renderInterpretations, 450);
+            }
+        }
+
+        // Hiển thị phần luận giải chi tiết bên dưới
+        function renderInterpretations() {
+            const container = document.getElementById('interpretation-container');
+            container.innerHTML = '';
+
+            const positions = state.spreadCount === 1 
+                ? ['Thông Điệp Dành Cho Bạn'] 
+                : ['Quá Khứ — Nền Tảng', 'Hiện Tại — Năng Lượng Lúc Này', 'Tương Lai — Xu Hướng Sắp Tới'];
+
+            state.selectedCards.forEach((item, idx) => {
+                const c = item.card;
+                const isRev = item.isReversed;
+                const keywords = isRev ? c.keywordsRev : c.keywordsUp;
+                const meaning = isRev ? c.meaningRev : c.meaningUp;
+
+                const cardBox = document.createElement('div');
+                cardBox.className = 'mystic-panel rounded-2xl p-5 sm:p-7 border-l-4 ' + (isRev ? 'border-l-rose-400/70' : 'border-l-gold');
+
+                cardBox.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-gold/20">
+                        <div>
+                            <span class="text-xs uppercase tracking-widest text-gold/90 block mb-1">${positions[idx]}</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-goldLight">
+                                ${c.roman}. ${c.nameEn} <span class="text-slate-300 font-normal text-base sm:text-lg">(${c.nameVi})</span>
+                            </h3>
+                        </div>
+                        <span class="text-xs px-3 py-1 rounded-full font-medium ${isRev ? 'bg-rose-950/80 text-rose-200 border border-rose-400/40' : 'bg-emerald-950/70 text-emerald-200 border border-emerald-400/30'}">
+                            ${isRev ? '✦ Bài Ngược (Reversed)' : '✦ Bài Xuôi (Upright)'}
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <span class="text-xs uppercase tracking-wider text-slate-400">Từ khóa: </span>
+                        <span class="text-sm text-goldLight/90 font-medium">${keywords}</span>
+                    </div>
+
+                    <p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-4 font-light">
+                        ${meaning}
+                    </p>
+
+                    <div class="bg-night/60 border border-gold/20 rounded-xl p-3.5 sm:p-4 flex items-start gap-3">
+                        <span class="text-gold text-lg leading-none mt-0.5">✧</span>
+                        <p class="text-xs sm:text-sm text-goldLight/90 italic leading-relaxed">
+                            <strong class="not-italic text-goldLight">Lời khuyên:</strong> ${c.advice}
+                        </p>
+                    </div>
+                `;
+                container.appendChild(cardBox);
+            });
+
+            // Nếu trải 3 lá, thêm phần Tổng kết thông điệp
+            if (state.spreadCount === 3) {
+                const revCount = state.selectedCards.filter(c => c.isReversed).length;
+                let summaryText = "";
+                if (revCount === 0) {
+                    summaryText = "Cả ba lá bài đều xuất hiện ở chiều Xuôi, cho thấy dòng năng lượng quanh vấn đề của bạn đang lưu thông rất thuận lợi và rõ ràng. Hãy tự tin đón nhận những chuyển biến tích cực từ quá khứ đến tương lai.";
+                } else if (revCount === 3) {
+                    summaryText = "Cả ba lá bài đều ở chiều Ngược — đây là lời nhắc nhở nhẹ nhàng rằng bạn cần chậm lại để soi chiếu nội tâm, tháo gỡ những rào cản hoặc nỗi lo bên trong trước khi hành động lớn.";
+                } else {
+                    summaryText = "Sự đan xen giữa bài Xuôi và bài Ngược phản ánh một giai đoạn chuyển giao tự nhiên: bên cạnh những cơ hội và thế mạnh sẵn có, vẫn còn vài góc khuất cần bạn kiên nhẫn điều chỉnh để đạt được sự cân bằng trọn vẹn.";
+                }
+
+                const summaryBox = document.createElement('div');
+                summaryBox.className = 'mystic-panel rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-nebula/90 to-night/90 border border-gold/40 text-center';
+                summaryBox.innerHTML = `
+                    <h4 class="font-serif text-lg sm:text-xl text-goldLight mb-2">✦ Tổng Kết Thông Điệp ✦</h4>
+                    <p class="text-sm sm:text-base text-slate-300 font-light leading-relaxed max-w-2xl mx-auto">
+                        ${summaryText}
+                    </p>
+                `;
+                container.appendChild(summaryBox);
+            }
+
+            container.classList.remove('hidden');
+        }
+
+        // Reset về trạng thái ban đầu
+        function resetReading() {
+            state.selectedCards = [];
+            state.topic = '';
+            
+            document.getElementById('result-section').classList.add('hidden');
+            document.getElementById('result-section').classList.remove('flex');
+            document.getElementById('selection-section').classList.add('hidden');
+            document.getElementById('selection-section').classList.remove('flex');
+            document.getElementById('setup-section').classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
