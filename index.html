@@ -203,18 +203,18 @@
             <div class="inline-flex items-center justify-center gap-3 mb-3">
                 <svg class="w-6 h-6 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                     <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="rgba(212,175,55,0.2)"/>
-                </svg>
-                <span class="text-xs sm:text-sm uppercase tracking-[0.3em] text-goldLight/80 font-medium">22 Lá Ẩn Chính • Major Arcana</span>
-                <svg class="w-6 h-6 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="rgba(212,175,55,0.2)"/>
-                </svg>
-            </div>
-            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-gold-gradient tracking-wide mb-3">
-                Huyền Bí Tarot
-            </h1>
-            <p class="text-sm sm:text-base text-slate-300/90 max-w-xl mx-auto font-light leading-relaxed">
+            <p class="text-sm sm:text-base text-slate-300/90 max-w-xl mx-auto font-light leading-relaxed mb-4">
                 Tĩnh tâm, hít thở sâu và tập trung vào điều bạn đang trăn trở. Hãy để những lá bài dẫn lối và hé mở thông điệp dành riêng cho bạn.
             </p>
+            <!-- Nút mở Nguyên tắc Đạo đức & Miễn trừ trách nhiệm -->
+            <button type="button" onclick="openEthicsModal()" class="inline-flex items-center gap-2 text-xs sm:text-sm px-4 py-1.5 rounded-full border border-gold/40 bg-nebula/70 text-goldLight/90 hover:bg-gold/20 hover:border-gold transition-all cursor-pointer">
+                <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="M12 8v4"/>
+                    <path d="M12 16h.01"/>
+                </svg>
+                <span>Nguyên tắc Đạo đức &amp; Miễn trừ trách nhiệm</span>
+            </button>
         </header>
 
         <!-- GIAI ĐOẠN 1: THIẾT LẬP CÂU HỎI & KIỂU TRẢI BÀI -->
@@ -228,9 +228,27 @@
                 <input 
                     type="text" 
                     id="question-input" 
+                    oninput="handleQuestionInput(this.value)"
                     placeholder="Ví dụ: Chuyện tình cảm của tôi sắp tới sẽ ra sao?..." 
                     class="w-full bg-night/80 border border-gold/30 rounded-xl px-4 py-3.5 text-slate-100 placeholder-slate-400/70 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/50 transition-all"
                 >
+                <!-- Lời nhắc đạo đức tinh tế ngay dưới ô nhập câu hỏi -->
+                <p class="text-[11px] sm:text-xs text-slate-400/90 mt-2 flex items-start gap-1.5 leading-relaxed">
+                    <span class="text-gold mt-0.5">✦</span>
+                    <span>Tarot là tấm gương phản chiếu tâm lý &amp; tự nhận thức, tôn trọng ý chí tự do của bạn — không thay thế tư vấn y tế, pháp lý, tài chính hay phán đoán lý trí.</span>
+                </p>
+
+                <!-- Hộp cảnh báo đạo đức thông minh (tự động hiện khi phát hiện từ khóa nhạy cảm) -->
+                <div id="ethics-warning-box" class="hidden mt-3 p-3.5 sm:p-4 rounded-xl border border-amber-400/45 bg-amber-950/35 text-amber-100 text-xs sm:text-sm leading-relaxed fade-in-up">
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-amber-300 text-base leading-none mt-0.5">❖</span>
+                        <div>
+                            <strong id="ethics-warning-title" class="block text-amber-200 font-semibold mb-1">Lưu ý nhân văn &amp; khách quan</strong>
+                            <p id="ethics-warning-text" class="font-light text-amber-100/90"></p>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Nút chọn nhanh chủ đề -->
                 <div class="flex flex-wrap items-center gap-2 mt-3">
                     <span class="text-xs text-slate-400 mr-1">Gợi ý nhanh:</span>
@@ -347,106 +365,52 @@
 
         <!-- Footer -->
         <footer class="mt-auto pt-8 text-center text-xs text-slate-500 border-t border-gold/10">
-            <p>Huyền Bí Tarot • Chỉ mang tính chất tham khảo, chiêm nghiệm và định hướng tâm hồn.</p>
+            <p>Huyền Bí Tarot • Công cụ chiêm nghiệm tâm lý &amp; định hướng nội tâm. Tôn trọng ý chí tự do và điều kiện thực tế của bạn.</p>
         </footer>
+    </div>
+
+    <!-- MODAL NGUYÊN TẮC ĐẠO ĐỨC & MIỄN TRỪ TRÁCH NHIỆM -->
+    <div id="ethics-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="if(event.target===this) closeEthicsModal()">
+        <div class="mystic-panel rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 relative fade-in-up">
+            <button type="button" onclick="closeEthicsModal()" aria-label="Đóng" class="absolute top-4 right-4 w-9 h-9 rounded-full border border-gold/30 flex items-center justify-center text-goldLight hover:bg-gold/20 transition-all cursor-pointer">
+                ✕
+            </button>
+            <div class="flex items-center gap-2.5 mb-3">
+                <span class="text-gold text-xl">✦</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-gold-gradient">Nguyên Tắc Đạo Đức Tarot</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 font-light mb-5 leading-relaxed">
+                Huyền Bí Tarot được xây dựng trên tinh thần nhân văn, minh bạch và tôn trọng sự tỉnh thức của người xem. Trước khi trải bài, xin hãy ghi nhớ 4 nguyên tắc cốt lõi sau:
+            </p>
+            <div class="space-y-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="p-3.5 rounded-xl bg-night/70 border border-gold/20">
+                    <h3 class="font-serif text-base text-goldLight font-semibold mb-1">1. Phản chiếu tâm lý, không thay thế chuyên gia</h3>
+                    <p class="font-light text-slate-300">Tarot là công cụ gợi mở góc nhìn, giúp bạn lắng nghe nội tâm và sắp xếp suy nghĩ. Các thông điệp hoàn toàn <strong>không thay thế</strong> chẩn đoán y tế, tư vấn tâm lý lâm sàng, lời khuyên pháp lý hay quyết định đầu tư tài chính.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-night/70 border border-gold/20">
+                    <h3 class="font-serif text-base text-goldLight font-semibold mb-1">2. Tôn trọng Ý chí Tự do (Free Will)</h3>
+                    <p class="font-light text-slate-300">Tương lai không bao giờ cố định. Lá bài chỉ phản ánh xu hướng năng lượng dựa trên trạng thái hiện tại. Chính lựa chọn, nỗ lực và hành động thực tế của bạn mới là yếu tố quyết định kết quả.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-night/70 border border-gold/20">
+                    <h3 class="font-serif text-base text-goldLight font-semibold mb-1">3. Đánh giá đúng Điều kiện Khách quan</h3>
+                    <p class="font-light text-slate-300">Mọi thông điệp đều cần được đối chiếu với hoàn cảnh thực tế, nguồn lực hiện có và dữ kiện khách quan. Không nên đưa ra quyết định hệ trọng chỉ dựa vào một trải bài mà bỏ qua sự kiểm chứng thực tế.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-night/70 border border-gold/20">
+                    <h3 class="font-serif text-base text-goldLight font-semibold mb-1">4. Không phán xét, không gieo rắc nỗi sợ</h3>
+                    <p class="font-light text-slate-300">Không có lá bài nào là “xấu tuyệt đối” hay “điềm gở”. Ngay cả những lá bài thử thách cũng chỉ là lời nhắc nhở nhẹ nhàng để bạn chuẩn bị tâm thế vững vàng hơn, tuyệt đối không cổ súy mê tín hay sự phụ thuộc.</p>
+                </div>
+            </div>
+            <div class="mt-6 text-center">
+                <button type="button" onclick="closeEthicsModal()" class="btn-gold px-7 py-2.5 rounded-full text-sm cursor-pointer">
+                    Tôi Đã Hiểu &amp; Đồng Ý
+                </button>
+            </div>
+        </div>
     </div>
 
     <script>
         /* ==========================================================================
-           1. HIỆU ỨNG BẦU TRỜI SAO LẤP LÁNH (CANVAS)
-           ========================================================================== */
-        const canvas = document.getElementById('starfield');
-        const ctx = canvas.getContext('2d');
-        let stars = [];
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            initStars();
-        }
-
-        function initStars() {
-            stars = [];
-            const numStars = Math.floor((canvas.width * canvas.height) / 9000);
-            for (let i = 0; i < numStars; i++) {
-                stars.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    radius: Math.random() * 1.4 + 0.3,
-                    alpha: Math.random(),
-                    delta: (Math.random() * 0.015 + 0.004) * (Math.random() < 0.5 ? 1 : -1),
-                    isGold: Math.random() < 0.25
-                });
-            }
-        }
-
-        function animateStars() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let star of stars) {
-                star.alpha += star.delta;
-                if (star.alpha <= 0.1 || star.alpha >= 0.95) {
-                    star.delta = -star.delta;
-                }
-                ctx.beginPath();
-                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                ctx.fillStyle = star.isGold 
-                    ? `rgba(245, 223, 156, ${star.alpha})` 
-                    : `rgba(226, 232, 240, ${star.alpha * 0.7})`;
-                ctx.fill();
-            }
-            requestAnimationFrame(animateStars);
-        }
-
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-        animateStars();
-
-        /* ==========================================================================
-           2. ĐỒ HỌA SVG MẶT SAU & BIỂU TƯỢNG ĐỘC BẢN CHO 22 LÁ ẨN CHÍNH
-           ========================================================================== */
-        const CARD_BACK_SVG = `
-            <svg viewBox="0 0 160 260" class="w-full h-full p-2" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#f5df9c"/>
-                        <stop offset="50%" stop-color="#d4af37"/>
-                        <stop offset="100%" stop-color="#997a1f"/>
-                    </linearGradient>
-                </defs>
-                <!-- Khung viền kép -->
-                <rect x="4" y="4" width="152" height="252" rx="8" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
-                <rect x="10" y="10" width="140" height="240" rx="5" fill="none" stroke="url(#goldGrad)" stroke-width="0.7" stroke-dasharray="3 2"/>
-                <!-- Họa tiết 4 góc -->
-                <circle cx="16" cy="16" r="2.5" fill="url(#goldGrad)"/>
-                <circle cx="144" cy="16" r="2.5" fill="url(#goldGrad)"/>
-                <circle cx="16" cy="244" r="2.5" fill="url(#goldGrad)"/>
-                <circle cx="144" cy="244" r="2.5" fill="url(#goldGrad)"/>
-                <!-- Mặt trăng trên và dưới -->
-                <path d="M80 28 A12 12 0 1 0 80 52 A9 9 0 1 1 80 28 Z" fill="url(#goldGrad)" opacity="0.85"/>
-                <path d="M80 232 A12 12 0 1 1 80 208 A9 9 0 1 0 80 232 Z" fill="url(#goldGrad)" opacity="0.85"/>
-                <!-- Hình học thiêng liêng trung tâm -->
-                <circle cx="80" cy="130" r="46" fill="none" stroke="url(#goldGrad)" stroke-width="1"/>
-                <circle cx="80" cy="130" r="38" fill="none" stroke="url(#goldGrad)" stroke-width="0.6" stroke-dasharray="2 3"/>
-                <polygon points="80,86 118,152 42,152" fill="none" stroke="url(#goldGrad)" stroke-width="1" opacity="0.8"/>
-                <polygon points="80,174 118,108 42,108" fill="none" stroke="url(#goldGrad)" stroke-width="1" opacity="0.8"/>
-                <!-- Ngôi sao 8 cánh trung tâm -->
-                <path d="M80 105 L85 125 L105 130 L85 135 L80 155 L75 135 L55 130 L75 125 Z" fill="url(#goldGrad)"/>
-                <circle cx="80" cy="130" r="4" fill="#0b081c"/>
-                <!-- Các chấm sao nhỏ -->
-                <circle cx="35" cy="70" r="1.5" fill="#f5df9c"/>
-                <circle cx="125" cy="70" r="1.5" fill="#f5df9c"/>
-                <circle cx="35" cy="190" r="1.5" fill="#f5df9c"/>
-                <circle cx="125" cy="190" r="1.5" fill="#f5df9c"/>
-            </svg>
-        `;
-
-        // Chèn SVG mặt sau vào các lá bài xào sẵn
-        document.getElementById('shuffle-card-1').innerHTML = CARD_BACK_SVG;
-        document.getElementById('shuffle-card-2').innerHTML = CARD_BACK_SVG;
-        document.getElementById('shuffle-card-3').innerHTML = CARD_BACK_SVG;
-
-        /* ==========================================================================
-           3. DỮ LIỆU ĐẦY ĐỦ 22 LÁ ẨN CHÍNH (MAJOR ARCANA) TIẾNG VIỆT
+           3. DỮ LIỆU CHUYÊN SÂU 22 LÁ ẨN CHÍNH (MAJOR ARCANA) TIẾNG VIỆT
            ========================================================================== */
         const MAJOR_ARCANA = [
             {
@@ -454,11 +418,20 @@
                 roman: "0",
                 nameEn: "The Fool",
                 nameVi: "Chàng Khờ",
-                keywordsUp: "Khởi đầu mới, Tự do, Ngây thơ, Phiêu lưu",
-                keywordsRev: "Liều lĩnh, Thiếu suy nghĩ, Do dự, Sợ rủi ro",
-                meaningUp: "Một hành trình hoàn toàn mới đang mở ra trước mắt bạn với vô vàn tiềm năng. Đây là lúc để buông bỏ những định kiến cũ, tin tưởng vào trực giác và bước đi với tâm thế cởi mở, không sợ hãi.",
-                meaningRev: "Bạn có thể đang hành động quá vội vàng mà chưa lường trước hậu quả, hoặc ngược lại, đang quá sợ hãi sự thay đổi nên chần chừ không dám bước ra khỏi vùng an toàn.",
-                advice: "Hãy dũng cảm đón nhận cơ hội mới, nhưng đừng quên giữ sự tỉnh táo cơ bản để bảo vệ chính mình.",
+                element: "Khí",
+                energyType: "Chủ động",
+                keywordsUp: "Khởi đầu mới, Tự do, Tin tưởng, Phiêu lưu",
+                keywordsRev: "Liều lĩnh, Thiếu chuẩn bị, Do dự, Sợ rủi ro",
+                meaningUp: "Một chu kỳ hoàn toàn mới đang mở ra với nguồn năng lượng trong trẻo và không bị giới hạn bởi quá khứ. Bạn đang đứng trước ngưỡng cửa của sự khám phá, nơi sự cởi mở và tinh thần học hỏi sẽ mang lại những trải nghiệm bất ngờ. Dù chưa nhìn thấy toàn bộ con đường phía trước, trực giác đang khuyến khích bạn tin vào bước chân đầu tiên.",
+                meaningRev: "Bạn có thể đang hành động quá cảm tính mà bỏ qua các bước chuẩn bị cơ bản, hoặc ngược lại, nỗi sợ thất bại đang khiến bạn chần chừ trước một cơ hội đáng giá. Năng lượng lúc này cần sự cân bằng giữa lòng dũng cảm và khả năng đánh giá rủi ro thực tế.",
+                loveUp: "Một khởi đầu lãng mạn mới mẻ, nhẹ nhàng và không ràng buộc bởi tổn thương cũ; hoặc mối quan hệ hiện tại cần thêm sự hồn nhiên, trải nghiệm mới cùng nhau.",
+                loveRev: "Sự thiếu cam kết, hành xử bốc đồng trong tình cảm hoặc nỗi sợ mở lòng vì những vết xước trong quá khứ.",
+                workUp: "Thời điểm thuận lợi để thử sức với dự án mới, đổi hướng đi hoặc học một kỹ năng hoàn toàn mới bằng tâm thế không định kiến.",
+                workRev: "Cần rà soát kỹ kế hoạch và nguồn lực trước khi quyết định lớn; tránh nhảy việc hoặc đầu tư theo cảm hứng nhất thời.",
+                selfUp: "Hãy cho phép bản thân được làm 'người mới bắt đầu', buông bỏ áp lực hoàn hảo và tận hưởng niềm vui khám phá.",
+                selfRev: "Học cách phân biệt giữa sự tự do lành mạnh và sự thiếu trách nhiệm; đừng để nỗi lo mơ hồ kìm hãm bước tiến của bạn.",
+                advice: "Hãy dũng cảm bước ra khỏi vùng an toàn, nhưng hãy chuẩn bị cho mình một kế hoạch dự phòng cơ bản để luôn vững vàng.",
+                objectiveNote: "Kiểm tra xem bạn đã có đủ thông tin nền tảng, ngân sách hoặc kỹ năng tối thiểu cho bước đi mới này chưa.",
                 svg: `<circle cx="50" cy="30" r="14" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.15)"/><path d="M50 10V13M50 47V50M30 30H33M67 30H70M36 16L38 18M62 42L64 44M64 16L62 18M38 42L36 44" stroke="#d4af37" stroke-width="1.5"/><path d="M20 82 L48 56 L62 68 L80 82" stroke="#d4af37" stroke-width="2" fill="none"/><circle cx="50" cy="65" r="4" fill="#f5df9c"/>`
             },
             {
@@ -466,11 +439,20 @@
                 roman: "I",
                 nameEn: "The Magician",
                 nameVi: "Nhà Ảo Thuật",
-                keywordsUp: "Sáng tạo, Ý chí, Khả năng biến hóa, Hành động",
-                keywordsRev: "Thao túng, Thiếu tự tin, Lãng phí tài năng",
-                meaningUp: "Bạn đang nắm giữ đầy đủ mọi công cụ, kỹ năng và nguồn lực cần thiết để biến ý tưởng thành hiện thực. Sức mạnh tập trung và ý chí kiên định sẽ giúp bạn đạt được thành công rực rỡ.",
-                meaningRev: "Năng lượng của bạn đang bị phân tán hoặc bạn đang nghi ngờ năng lực bản thân. Cũng cần cẩn trọng trước những lời hứa hẹn thiếu thực tế từ người khác.",
-                advice: "Đừng chỉ suy nghĩ, hãy bắt tay vào hành động ngay bây giờ. Bạn có đủ khả năng để làm chủ tình thế.",
+                element: "Khí",
+                energyType: "Chủ động",
+                keywordsUp: "Ý chí, Sáng tạo, Làm chủ, Biến ý tưởng thành hiện thực",
+                keywordsRev: "Phân tán năng lượng, Tự ti, Thiếu minh bạch",
+                meaningUp: "Bạn đang nắm giữ đầy đủ công cụ, trí tuệ và nguồn lực cần thiết để hiện thực hóa mục tiêu của mình. Đây là giai đoạn năng lượng sáng tạo đạt đỉnh cao, nơi sự tập trung và hành động nhất quán sẽ tạo ra kết quả rõ rệt. Vũ trụ ủng hộ những người chủ động kiến tạo thay vì chờ đợi.",
+                meaningRev: "Tài năng của bạn đang chưa được phát huy đúng chỗ do thiếu tập trung, trì hoãn hoặc tự nghi ngờ bản thân. Ngoài ra, hãy tỉnh táo quan sát những lời hứa hẹn hoa mỹ thiếu cơ sở thực tế từ môi trường xung quanh.",
+                loveUp: "Sức hút cá nhân mạnh mẽ và sự chủ động giao tiếp sẽ giúp mối quan hệ tiến triển tích cực, rõ ràng và đầy cảm hứng.",
+                loveRev: "Cẩn trọng với sự thiếu thành thật, trò chơi tâm lý hoặc việc bạn đang cố gắng kiểm soát cảm xúc của đối phương.",
+                workUp: "Cơ hội thể hiện năng lực chuyên môn, thuyết phục đối tác và triển khai hiệu quả các kế hoạch đã ấp ủ.",
+                workRev: "Ý tưởng nhiều nhưng thiếu bước thực thi cụ thể; cần tập trung vào một mục tiêu ưu tiên thay vì ôm đồm.",
+                selfUp: "Tin tưởng vào năng lực tự thân và chuyển hóa suy nghĩ tích cực thành hành động đo lường được mỗi ngày.",
+                selfRev: "Nhận diện điểm nghẽn khiến bạn thiếu tự tin và ngừng so sánh hành trình của mình với người khác.",
+                advice: "Hãy chọn ra một mục tiêu quan trọng nhất, tập trung toàn lực và bắt tay vào hành động ngay hôm nay.",
+                objectiveNote: "Liệt kê rõ các nguồn lực thực tế bạn đang có (thời gian, kỹ năng, mối quan hệ) và xác định mắt xích nào cần bổ sung.",
                 svg: `<path d="M32 25 C32 16, 48 16, 50 25 C52 34, 68 34, 68 25 C68 16, 52 16, 50 25 C48 34, 32 34, 32 25 Z" stroke="#f5df9c" stroke-width="2" fill="none"/><line x1="50" y1="42" x2="50" y2="82" stroke="#d4af37" stroke-width="2.5"/><path d="M50 38 L54 45 L46 45 Z" fill="#f5df9c"/><circle cx="30" cy="62" r="4" stroke="#d4af37" fill="none"/><circle cx="70" cy="62" r="4" stroke="#d4af37" fill="none"/>`
             },
             {
@@ -478,11 +460,20 @@
                 roman: "II",
                 nameEn: "The High Priestess",
                 nameVi: "Nữ Tư Tế",
-                keywordsUp: "Trực giác, Bí ẩn, Tri thức nội tâm, Tĩnh lặng",
-                keywordsRev: "Bỏ qua trực giác, Bí mật bị lộ, Bất an",
-                meaningUp: "Câu trả lời bạn tìm kiếm không nằm ở thế giới ồn ào bên ngoài mà ẩn sâu trong trực giác của bạn. Có những sự thật chưa lộ diện hoàn toàn, hãy quan sát trong tĩnh lặng thay vì vội vàng phán xét.",
-                meaningRev: "Bạn đang để lý trí hoặc lời nói của người khác lấn át tiếng nói bên trong mình. Hãy cẩn thận với những thông tin nửa vời hoặc sự thiếu chân thành.",
-                advice: "Hãy dành thời gian ở một mình, lắng nghe giấc mơ và cảm nhận đầu tiên của trái tim.",
+                element: "Nước",
+                energyType: "Tiếp nhận",
+                keywordsUp: "Trực giác, Tĩnh lặng, Tri thức nội tâm, Quan sát",
+                keywordsRev: "Bỏ qua trực giác, Thiếu thông tin, Bất an nội tâm",
+                meaningUp: "Câu trả lời sâu sắc nhất lúc này không đến từ sự vội vã mà từ khả năng lắng nghe tĩnh lặng bên trong. Có những khía cạnh của tình huống vẫn đang ẩn mình dưới bề mặt và cần thêm thời gian để tự hé lộ. Sự kiên nhẫn và quan sát tinh tế sẽ bảo vệ bạn khỏi những quyết định sai lầm.",
+                meaningRev: "Bạn có thể đang để tiếng ồn bên ngoài hoặc sự lo âu lấn át cảm nhận chân thực của mình. Đôi khi lá bài cũng nhắc rằng bạn đang thiếu dữ kiện quan trọng để đưa ra kết luận cuối cùng.",
+                loveUp: "Sự kết nối tâm hồn sâu sắc, tinh tế; hãy lắng nghe cảm xúc thật của mình và đối phương thay vì chỉ nhìn bề nổi.",
+                loveRev: "Có những điều chưa được nói ra hoặc sự hiểu lầm ngầm; cần đối thoại chân thành nhưng nhẹ nhàng khi đúng thời điểm.",
+                workUp: "Đừng vội ký kết hay công bố kế hoạch khi chưa tìm hiểu kỹ hậu trường; trực giác nghề nghiệp của bạn lúc này rất nhạy bén.",
+                workRev: "Cẩn trọng với thông tin chưa kiểm chứng hoặc tin đồn nơi công sở; hãy dựa vào dữ liệu xác thực.",
+                selfUp: "Dành thời gian nghỉ ngơi, viết nhật ký hoặc thiền định để kết nối lại với tiếng nói sáng suốt bên trong.",
+                selfRev: "Đừng phớt lờ những dấu hiệu cảnh báo nhỏ mà bạn đã cảm nhận từ trước.",
+                advice: "Tạm dừng lại một nhịp, quan sát kỹ hơn và chỉ hành động khi bức tranh đã thực sự rõ ràng.",
+                objectiveNote: "Phân biệt giữa trực giác bình tĩnh và nỗi lo âu chủ quan; kiểm tra xem còn thông tin thực tế nào bạn chưa nắm rõ.",
                 svg: `<rect x="24" y="20" width="8" height="62" stroke="#d4af37" stroke-width="1.5" fill="rgba(212,175,55,0.1)"/><rect x="68" y="20" width="8" height="62" stroke="#d4af37" stroke-width="1.5" fill="rgba(212,175,55,0.1)"/><path d="M55 32 A15 15 0 1 0 55 62 A11 11 0 1 1 55 32 Z" fill="#f5df9c"/><circle cx="50" cy="72" r="3" fill="#d4af37"/>`
             },
             {
@@ -490,11 +481,20 @@
                 roman: "III",
                 nameEn: "The Empress",
                 nameVi: "Nữ Hoàng",
-                keywordsUp: "Trù phú, Yêu thương, Sáng tạo, Nuôi dưỡng",
-                keywordsRev: "Phụ thuộc, Cạn kiệt cảm xúc, Bỏ bê bản thân",
-                meaningUp: "Năng lượng của sự sinh sôi, thịnh vượng và vẻ đẹp đang bao quanh bạn. Đây là giai đoạn tuyệt vời cho tình yêu, gia đình, các dự án nghệ thuật và tận hưởng những điều tốt đẹp của cuộc sống.",
-                meaningRev: "Bạn có thể đang cho đi quá nhiều mà quên chăm sóc chính mình, hoặc cảm thấy bế tắc trong sự sáng tạo và tình cảm.",
-                advice: "Hãy yêu thương bản thân, kết nối với thiên nhiên và nuôi dưỡng những hạt giống bạn đã gieo.",
+                element: "Đất",
+                energyType: "Tiếp nhận",
+                keywordsUp: "Trù phú, Nuôi dưỡng, Sáng tạo, Yêu thương",
+                keywordsRev: "Cạn kiệt cảm xúc, Quá bao bọc, Bỏ bê bản thân",
+                meaningUp: "Năng lượng của sự sinh sôi, ấm áp và thịnh vượng đang bao bọc lấy hành trình của bạn. Những gì bạn kiên trì chăm bón bằng sự chân thành đang dần đơm hoa kết trái. Đây là thời điểm tuyệt vời để tận hưởng vẻ đẹp cuộc sống, nuôi dưỡng các mối quan hệ và phát triển ý tưởng sáng tạo.",
+                meaningRev: "Bạn có thể đang cho đi quá nhiều cho người khác mà quên chăm sóc nhu cầu tinh thần lẫn thể chất của chính mình. Sự mệt mỏi hoặc cảm giác bế tắc sáng tạo là dấu hiệu bạn cần nạp lại năng lượng.",
+                loveUp: "Tình cảm ấm áp, chín muồi, giàu sự quan tâm và sẻ chia; giai đoạn thuận lợi để gắn kết sâu sắc hơn.",
+                loveRev: "Tránh sự phụ thuộc cảm xúc hoặc kiểm soát nhân danh tình yêu; hãy giữ không gian lành mạnh cho cả hai.",
+                workUp: "Dự án phát triển thuận lợi, môi trường làm việc hài hòa, đặc biệt tốt cho các lĩnh vực sáng tạo, dịch vụ và chăm sóc.",
+                workRev: "Cảm giác quá tải hoặc thiếu cảm hứng; hãy sắp xếp lại khối lượng công việc và nghỉ ngơi hợp lý.",
+                selfUp: "Chăm sóc cơ thể, không gian sống và nuôi dưỡng lòng biết ơn với những điều tốt đẹp hiện có.",
+                selfRev: "Học cách nói 'không' khi cần thiết và đặt sức khỏe tinh thần của bản thân lên ưu tiên hàng đầu.",
+                advice: "Hãy nuôi dưỡng mục tiêu của bạn bằng sự kiên nhẫn và yêu thương, đồng thời chăm sóc tốt chính mình.",
+                objectiveNote: "Đánh giá xem sự đầu tư thời gian và công sức của bạn có đang mang lại giá trị tương xứng và bền vững không.",
                 svg: `<circle cx="50" cy="40" r="16" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.15)"/><line x1="50" y1="56" x2="50" y2="82" stroke="#d4af37" stroke-width="2"/><line x1="38" y1="69" x2="62" y2="69" stroke="#d4af37" stroke-width="2"/><path d="M35 22 L42 14 L50 20 L58 14 L65 22" stroke="#f5df9c" stroke-width="1.5" fill="none"/>`
             },
             {
@@ -502,11 +502,20 @@
                 roman: "IV",
                 nameEn: "The Emperor",
                 nameVi: "Hoàng Đế",
-                keywordsUp: "Quyền lực, Ổn định, Kỷ luật, Bảo vệ",
-                keywordsRev: "Độc đoán, Cứng nhắc, Thiếu kiểm soát",
-                meaningUp: "Sự vững chắc, trật tự và bản lĩnh lãnh đạo là chìa khóa thành công lúc này. Bạn cần thiết lập ranh giới rõ ràng, lập kế hoạch thực tế và kiên trì thực hiện đến cùng.",
-                meaningRev: "Sự bảo thủ hoặc mong muốn kiểm soát quá mức đang gây ra căng thẳng. Hoặc bạn đang thiếu kỷ luật trong việc quản lý cuộc sống của mình.",
-                advice: "Hãy dùng lý trí sắc bén kết hợp với tinh thần trách nhiệm để xây dựng nền tảng bền vững.",
+                element: "Lửa",
+                energyType: "Chủ động",
+                keywordsUp: "Kỷ luật, Ổn định, Bản lĩnh, Cấu trúc vững chắc",
+                keywordsRev: "Cứng nhắc, Độc đoán, Thiếu kỷ luật",
+                meaningUp: "Sự ổn định, trật tự và tư duy chiến lược là chìa khóa giúp bạn làm chủ tình huống hiện tại. Lá bài khuyến khích bạn thiết lập ranh giới rõ ràng, xây dựng kế hoạch thực tế và kiên trì tuân thủ kỷ luật. Khi bạn đứng vững trên đôi chân mình, mọi thử thách đều có thể được giải quyết có hệ thống.",
+                meaningRev: "Sự bảo thủ hoặc mong muốn kiểm soát mọi thứ quá mức có thể đang tạo ra áp lực cho bạn và những người xung quanh. Ở chiều ngược lại, bạn cũng cần xem lại xem mình có đang thiếu tính kỷ luật trong việc thực hiện cam kết không.",
+                loveUp: "Mối quan hệ đề cao sự tin cậy, trách nhiệm và bảo vệ lẫn nhau; cần thêm sự dịu dàng để cân bằng với lý trí.",
+                loveRev: "Tranh giành quyền kiểm soát, cái tôi cao hoặc sự thiếu lắng nghe đang gây khoảng cách.",
+                workUp: "Vị thế vững vàng, phù hợp để lãnh đạo, tổ chức quy trình và đưa ra các quyết định mang tính dài hạn.",
+                workRev: "Mâu thuẫn với cấp trên hoặc quy trình cứng nhắc; hãy linh hoạt hơn trong cách phối hợp.",
+                selfUp: "Rèn luyện thói quen kỷ luật tích cực, quản lý thời gian và tài chính một cách minh bạch.",
+                selfRev: "Học cách buông bớt nhu cầu kiểm soát những điều nằm ngoài tầm tay và lắng nghe góc nhìn khác.",
+                advice: "Hãy dùng lý trí sáng suốt, lập kế hoạch từng bước rõ ràng và kiên định thực hiện đến cùng.",
+                objectiveNote: "Xem xét các quy tắc, giới hạn và trách nhiệm thực tế của bạn trong tình huống này đã đủ rõ ràng chưa.",
                 svg: `<path d="M25 65 L25 35 L38 48 L50 28 L62 48 L75 35 L75 65 Z" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.15)"/><line x1="25" y1="74" x2="75" y2="74" stroke="#d4af37" stroke-width="2.5"/><circle cx="50" cy="52" r="4" fill="#f5df9c"/>`
             },
             {
@@ -514,11 +523,20 @@
                 roman: "V",
                 nameEn: "The Hierophant",
                 nameVi: "Giáo Hoàng",
-                keywordsUp: "Truyền thống, Học hỏi, Dẫn dắt, Niềm tin",
-                keywordsRev: "Phá cách, Nghi ngờ quy chuẩn, Tự do tư tưởng",
-                meaningUp: "Lá bài nhấn mạnh giá trị của tri thức, đạo đức và sự học hỏi từ những người đi trước. Một lời khuyên từ người thầy, chuyên gia hoặc sự gắn kết với tập thể sẽ mang lại lợi ích lớn.",
-                meaningRev: "Bạn đang muốn thoát khỏi những khuôn khổ cũ kỹ để tìm con đường riêng cho mình. Đừng để sự nổi loạn nhất thời làm mờ mắt trước những giá trị cốt lõi.",
-                advice: "Hãy giữ tâm thế khiêm tốn để học hỏi, đồng thời sống đúng với hệ giá trị chân chính của bạn.",
+                element: "Đất",
+                energyType: "Tiếp nhận",
+                keywordsUp: "Tri thức, Giá trị bền vững, Học hỏi, Dẫn dắt",
+                keywordsRev: "Phá cách, Tự do tư tưởng, Nghi ngờ khuôn mẫu",
+                meaningUp: "Lá bài nhấn mạnh sức mạnh của tri thức bài bản, đạo đức và kinh nghiệm từ những người đi trước. Một lời khuyên từ người cố vấn, chuyên gia hoặc việc tuân theo những nguyên tắc đã được kiểm chứng sẽ giúp bạn đi đúng hướng và tránh sai lầm không đáng có.",
+                meaningRev: "Bạn đang cảm thấy những khuôn khổ cũ kỹ không còn phù hợp và muốn tìm con đường riêng mang dấu ấn cá nhân. Hãy giữ sự tỉnh táo để đổi mới một cách có trách nhiệm thay vì phản kháng cảm tính.",
+                loveUp: "Sự gắn kết dựa trên giá trị chung, lòng tin, sự tôn trọng và hướng tới cam kết lâu dài.",
+                loveRev: "Khác biệt về quan điểm sống hoặc áp lực từ định kiến bên ngoài; cần cùng nhau định nghĩa điều phù hợp nhất cho hai người.",
+                workUp: "Thuận lợi cho việc học tập, lấy chứng chỉ, làm việc trong tổ chức quy củ hoặc tìm người hướng dẫn chuyên môn.",
+                workRev: "Bạn muốn áp dụng phương pháp mới mẻ hơn; hãy chứng minh hiệu quả bằng kết quả thực tế.",
+                selfUp: "Sống trung thực với hệ giá trị cốt lõi của bản thân và không ngừng trau dồi kiến thức nền tảng.",
+                selfRev: "Dũng cảm đặt câu hỏi cho những niềm tin giới hạn cũ, nhưng vẫn giữ vững chuẩn mực đạo đức cá nhân.",
+                advice: "Hãy khiêm tốn học hỏi từ nguồn uy tín và áp dụng những nguyên tắc đã được kiểm chứng vào thực tế.",
+                objectiveNote: "Bạn có thể tham khảo ý kiến từ ai có chuyên môn thực sự trong vấn đề này thay vì tự suy đoán?",
                 svg: `<line x1="50" y1="18" x2="50" y2="82" stroke="#f5df9c" stroke-width="2.5"/><line x1="38" y1="30" x2="62" y2="30" stroke="#d4af37" stroke-width="2"/><line x1="32" y1="44" x2="68" y2="44" stroke="#d4af37" stroke-width="2"/><line x1="40" y1="58" x2="60" y2="58" stroke="#d4af37" stroke-width="2"/><circle cx="50" cy="18" r="3" fill="#f5df9c"/>`
             },
             {
@@ -526,11 +544,20 @@
                 roman: "VI",
                 nameEn: "The Lovers",
                 nameVi: "Đôi Tình Nhân",
-                keywordsUp: "Tình yêu, Hòa hợp, Lựa chọn từ trái tim",
-                keywordsRev: "Mất cân bằng, Mâu thuẫn, Lựa chọn sai lầm",
-                meaningUp: "Biểu tượng của sự gắn kết sâu sắc, thấu hiểu và tình yêu chân thành. Ngoài ra, lá bài còn báo hiệu một ngã rẽ quan trọng đòi hỏi bạn phải đưa ra lựa chọn trung thực với trái tim mình.",
-                meaningRev: "Có sự lệch nhịp trong mối quan hệ hoặc sự giằng xé nội tâm khi đứng trước quyết định. Bạn có thể đang né tránh trách nhiệm cho lựa chọn của mình.",
-                advice: "Hãy chọn điều khiến tâm hồn bạn bình yên và đồng điệu, đừng chọn vì sự thỏa hiệp tạm thời.",
+                element: "Khí",
+                energyType: "Chuyển hóa",
+                keywordsUp: "Hòa hợp, Lựa chọn từ trái tim, Gắn kết, Đồng điệu",
+                keywordsRev: "Mâu thuẫn nội tâm, Lệch nhịp, Do dự trước lựa chọn",
+                meaningUp: "Biểu tượng của sự đồng điệu sâu sắc giữa hai tâm hồn cũng như sự thống nhất giữa trái tim và lý trí. Lá bài thường xuất hiện khi bạn đứng trước một lựa chọn quan trọng đòi hỏi sự trung thực tuyệt đối với bản thân. Khi bạn chọn điều phù hợp với giá trị thật, sự hài hòa sẽ tự nhiên đến.",
+                meaningRev: "Có sự giằng xé nội tâm, thiếu nhất quán hoặc lệch nhịp trong giao tiếp với người khác. Bạn có thể đang trì hoãn một quyết định quan trọng vì sợ làm mất lòng ai đó hoặc sợ chịu trách nhiệm.",
+                loveUp: "Tình yêu chân thành, thấu hiểu và tôn trọng lẫn nhau; giai đoạn đẹp để xây dựng sự tin tưởng sâu sắc.",
+                loveRev: "Cần đối thoại thẳng thắn để tháo gỡ hiểu lầm và xem xét lại kỳ vọng thực tế của cả hai phía.",
+                workUp: "Sự hợp tác ăn ý với đồng đội/đối tác, hoặc một quyết định nghề nghiệp cần cân nhắc kỹ giữa đam mê và thực tế.",
+                workRev: "Bất đồng quan điểm trong nhóm hoặc cảm giác công việc hiện tại chưa khớp với định hướng của bạn.",
+                selfUp: "Học cách yêu thương, chấp nhận bản thân trọn vẹn và đưa ra lựa chọn dựa trên sự bình an nội tâm.",
+                selfRev: "Đừng thỏa hiệp với những điều đi ngược lại giá trị cốt lõi của mình chỉ để tìm sự công nhận tạm thời.",
+                advice: "Hãy cân nhắc cả cảm xúc lẫn hệ quả lâu dài, rồi đưa ra một lựa chọn rõ ràng và chịu trách nhiệm với nó.",
+                objectiveNote: "So sánh ưu và nhược điểm thực tế của từng phương án thay vì chỉ quyết định theo cảm xúc nhất thời.",
                 svg: `<path d="M50 76 C22 58, 20 34, 35 28 C43 25, 48 31, 50 36 C52 31, 57 25, 65 28 C80 34, 78 58, 50 76 Z" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.18)"/><circle cx="50" cy="20" r="5" fill="#d4af37"/>`
             },
             {
@@ -538,11 +565,20 @@
                 roman: "VII",
                 nameEn: "The Chariot",
                 nameVi: "Cỗ Xe Chiến Thắng",
-                keywordsUp: "Quyết tâm, Chiến thắng, Tiến về phía trước",
-                keywordsRev: "Mất phương hướng, Nóng vội, Trở ngại",
-                meaningUp: "Thời điểm để bứt phá mạnh mẽ! Với ý chí sắt đá và khả năng kiểm soát cảm xúc tốt, bạn sẽ vượt qua mọi chướng ngại vật để chạm tới mục tiêu đã đề ra.",
-                meaningRev: "Bạn đang cố gắng kiểm soát mọi thứ quá mức hoặc đang bị phân tán mục tiêu. Việc hấp tấp lúc này có thể dẫn đến sai sót không đáng có.",
-                advice: "Hãy giữ vững tay lái, tập trung cao độ vào đích đến và đừng để những yếu tố bên lề làm lung lay.",
+                element: "Nước",
+                energyType: "Chủ động",
+                keywordsUp: "Quyết tâm, Bứt phá, Chiến thắng, Kiểm soát tốt",
+                keywordsRev: "Mất phương hướng, Nóng vội, Trở ngại tạm thời",
+                meaningUp: "Đây là thời điểm của hành động quyết đoán và sự tiến bước mạnh mẽ. Bằng cách dung hòa cảm xúc và lý trí, giữ vững tay lái trước những yếu tố gây xao nhãng, bạn hoàn toàn có thể vượt qua trở ngại và đạt được thành quả xứng đáng.",
+                meaningRev: "Bạn có thể đang cố thúc ép mọi việc diễn ra quá nhanh hoặc đang bị phân tán mục tiêu. Khi tốc độ vượt quá khả năng kiểm soát, việc chậm lại để định vị lại hướng đi là điều rất cần thiết.",
+                loveUp: "Sự chủ động và rõ ràng sẽ giúp mối quan hệ vượt qua giai đoạn chững lại để tiến sang trang mới.",
+                loveRev: "Tránh vội vàng thúc ép tiến độ tình cảm; hãy cho nhau thời gian để cảm xúc theo kịp.",
+                workUp: "Giai đoạn bứt tốc hiệu quả, vượt qua cạnh tranh lành mạnh và hoàn thành mục tiêu đúng hạn.",
+                workRev: "Kế hoạch có thể gặp trục trặc nhỏ về tiến độ; cần rà soát lại nguồn lực thay vì cố gắng mù quáng.",
+                selfUp: "Rèn luyện sự tập trung cao độ và tin vào khả năng vượt khó của chính mình.",
+                selfRev: "Kiểm soát sự nóng nảy và xác định lại đích đến thực sự trước khi tiếp tục dốc sức.",
+                advice: "Giữ vững mục tiêu, loại bỏ xao nhãng và tiến bước bằng sự kỷ luật kết hợp với tỉnh táo.",
+                objectiveNote: "Đảm bảo tốc độ hành động của bạn phù hợp với năng lực hiện có và không bỏ sót các rủi ro dọc đường.",
                 svg: `<polygon points="50,18 76,68 24,68" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.12)"/><circle cx="30" cy="74" r="7" stroke="#d4af37" stroke-width="2" fill="none"/><circle cx="70" cy="74" r="7" stroke="#d4af37" stroke-width="2" fill="none"/><path d="M50 32 L54 44 L46 44 Z" fill="#f5df9c"/>`
             },
             {
@@ -550,11 +586,20 @@
                 roman: "VIII",
                 nameEn: "Strength",
                 nameVi: "Sức Mạnh",
-                keywordsUp: "Can đảm, Kiên nhẫn, Lòng trắc ẩn, Nội lực",
-                keywordsRev: "Yếu đuối, Tự ti, Mất bình tĩnh",
-                meaningUp: "Sức mạnh đích thực không đến từ sự cưỡng ép mà từ sự dịu dàng, kiên nhẫn và bản lĩnh nội tâm. Bạn hoàn toàn đủ sức cảm hóa những tình huống khó khăn nhất bằng sự bình tĩnh.",
-                meaningRev: "Nỗi sợ hãi hoặc sự mệt mỏi đang khiến bạn nghi ngờ chính mình. Hãy cẩn thận để cơn nóng giận không kiểm soát được lời nói và hành động.",
-                advice: "Hãy lấy nhu thắng cương, đối xử dịu dàng với cả bản thân lẫn những người xung quanh.",
+                element: "Lửa",
+                energyType: "Chuyển hóa",
+                keywordsUp: "Nội lực, Kiên nhẫn, Can đảm, Lòng trắc ẩn",
+                keywordsRev: "Tự ti, Mệt mỏi, Dễ mất bình tĩnh",
+                meaningUp: "Sức mạnh đích thực không đến từ sự cứng rắn hay áp đặt, mà từ sự điềm tĩnh, kiên nhẫn và lòng bao dung. Bạn đang sở hữu nguồn nội lực bền bỉ đủ để chuyển hóa những tình huống khó khăn nhất bằng sự mềm dẻo và bản lĩnh.",
+                meaningRev: "Sự căng thẳng kéo dài có thể khiến bạn nghi ngờ giá trị bản thân hoặc dễ phản ứng nóng nảy. Đừng tự trách mình vì những lúc yếu lòng — nghỉ ngơi và hồi phục cũng là một phần của sức mạnh.",
+                loveUp: "Sự kiên nhẫn, thấu hiểu và dịu dàng giúp hóa giải mâu thuẫn và làm mối quan hệ thêm bền chặt.",
+                loveRev: "Cẩn trọng với sự ghen tuông, nhạy cảm quá mức hoặc tự ti làm ảnh hưởng đến sự gắn kết.",
+                workUp: "Bản lĩnh xử lý áp lực tốt, thuyết phục người khác bằng sự chuyên nghiệp và thái độ điềm đạm.",
+                workRev: "Dấu hiệu kiệt sức (burnout); cần phân bổ lại công việc và tránh phản ứng bộc phát trước áp lực.",
+                selfUp: "Chấp nhận cả phần mạnh mẽ lẫn phần tổn thương của mình với lòng trắc ẩn sâu sắc.",
+                selfRev: "Tạm dừng để nạp lại năng lượng, nuôi dưỡng lại niềm tin vào những thành tựu bạn từng đạt được.",
+                advice: "Hãy lấy nhu thắng cương: giữ tâm bình tĩnh, kiên trì từng bước và đối xử dịu dàng với chính mình.",
+                objectiveNote: "Đánh giá xem bạn có đang gánh vác quá sức chịu đựng thực tế không và điều gì có thể chia sẻ hoặc giảm tải.",
                 svg: `<circle cx="50" cy="54" r="22" stroke="#d4af37" stroke-width="2" fill="rgba(212,175,55,0.1)"/><path d="M36 22 C36 16, 48 16, 50 22 C52 28, 64 28, 64 22 C64 16, 52 16, 50 22 C48 28, 36 28, 36 22 Z" stroke="#f5df9c" stroke-width="1.8" fill="none"/><path d="M50 40 L54 50 L64 54 L54 58 L50 68 L46 58 L36 54 L46 50 Z" fill="#f5df9c"/>`
             },
             {
@@ -562,11 +607,20 @@
                 roman: "IX",
                 nameEn: "The Hermit",
                 nameVi: "Ẩn Sĩ",
-                keywordsUp: "Chiêm nghiệm, Tìm kiếm chân lý, Độc lập",
-                keywordsRev: "Cô độc, Tự cô lập, Trốn tránh thực tại",
-                meaningUp: "Đây là khoảng lặng quý giá để bạn tạm lùi lại khỏi sự xô bồ, soi rọi vào bên trong và tìm kiếm câu trả lời đích thực. Sự trưởng thành sâu sắc sẽ đến từ những giây phút tĩnh tâm này.",
-                meaningRev: "Bạn có thể đang khép lòng quá mức hoặc cảm thấy cô đơn giữa đám đông. Đừng từ chối sự giúp đỡ chân thành khi bạn thực sự cần.",
-                advice: "Hãy chậm lại một nhịp, thắp sáng ngọn đèn trí tuệ bên trong trước khi đưa ra quyết định lớn.",
+                element: "Đất",
+                energyType: "Tiếp nhận",
+                keywordsUp: "Chiêm nghiệm, Trí tuệ nội tâm, Độc lập, Soi sáng",
+                keywordsRev: "Cô lập, Trốn tránh, Lạc lối trong suy nghĩ",
+                meaningUp: "Đây là khoảng lặng quý giá để bạn tạm lùi lại khỏi nhịp sống hối hả, soi rọi lại mục tiêu và tìm kiếm câu trả lời chân thật nhất từ bên trong. Sự trưởng thành sâu sắc không đến từ việc chạy theo số đông mà từ những giây phút tĩnh tâm chất lượng.",
+                meaningRev: "Bạn có thể đang khép lòng quá mức, tự cô lập bản thân hoặc chìm trong suy nghĩ luẩn quẩn. Đừng ngần ngại mở lòng chia sẻ với người đáng tin cậy khi bạn cần một góc nhìn khách quan hơn.",
+                loveUp: "Cần không gian riêng lành mạnh để hiểu rõ mình thực sự mong muốn điều gì trong tình yêu trước khi tiến xa hơn.",
+                loveRev: "Cảm giác cô đơn hoặc thu mình lại; hãy chủ động giao tiếp thay vì chờ người khác tự đoán hiểu.",
+                workUp: "Phù hợp cho việc nghiên cứu chuyên sâu, làm việc độc lập và rà soát lại chiến lược dài hạn.",
+                workRev: "Tránh ôm hết việc một mình; hãy phối hợp với tập thể hoặc xin góp ý từ đồng nghiệp.",
+                selfUp: "Thắp sáng ngọn đèn tự nhận thức qua việc đọc sách, viết lách và nhìn lại hành trình đã qua.",
+                selfRev: "Bước ra khỏi vỏ ốc an toàn một cách nhẹ nhàng và kết nối lại với những mối quan hệ tích cực.",
+                advice: "Hãy cho phép mình chậm lại để suy ngẫm thấu đáo trước khi đưa ra bất kỳ quyết định quan trọng nào.",
+                objectiveNote: "Đặt lịch một khoảng thời gian yên tĩnh để viết ra giấy các dữ kiện thực tế của vấn đề thay vì chỉ nghĩ trong đầu.",
                 svg: `<polygon points="50,20 66,44 50,68 34,44" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.15)"/><path d="M50 34 L53 41 L60 44 L53 47 L50 54 L47 47 L40 44 L47 41 Z" fill="#f5df9c"/><line x1="50" y1="68" x2="50" y2="82" stroke="#d4af37" stroke-width="2"/>`
             },
             {
@@ -574,11 +628,20 @@
                 roman: "X",
                 nameEn: "Wheel of Fortune",
                 nameVi: "Bánh Xe Số Phận",
-                keywordsUp: "Bước ngoặt, Vận may, Chu kỳ mới, Định mệnh",
-                keywordsRev: "Trì trệ, Kháng cự thay đổi, Vận xui tạm thời",
-                meaningUp: "Bánh xe cuộc đời đang xoay chuyển theo chiều hướng tích cực! Những cơ hội bất ngờ, sự trùng hợp kỳ diệu và một chương mới đầy hứa hẹn đang gõ cửa cuộc sống của bạn.",
-                meaningRev: "Bạn có thể gặp vài sự chậm trễ hoặc cảm thấy mọi thứ nằm ngoài tầm kiểm soát. Hãy nhớ rằng mọi khó khăn đều chỉ là một giai đoạn ngắn của chu kỳ.",
-                advice: "Hãy linh hoạt thích nghi với dòng chảy của vũ trụ và nắm bắt cơ hội ngay khi nó xuất hiện.",
+                element: "Lửa",
+                energyType: "Chuyển hóa",
+                keywordsUp: "Bước ngoặt, Chu kỳ mới, Cơ hội bất ngờ, Thích nghi",
+                keywordsRev: "Chậm trễ, Kháng cự thay đổi, Biến động ngắn hạn",
+                meaningUp: "Bánh xe cuộc đời đang xoay chuyển, báo hiệu một bước ngoặt quan trọng và những cơ hội mới đang mở ra. Mọi thứ trong cuộc sống đều vận hành theo chu kỳ; sự linh hoạt và sẵn sàng đón nhận thay đổi sẽ giúp bạn tận dụng tối đa vận hội này.",
+                meaningRev: "Bạn có thể gặp một vài sự trì hoãn hoặc cảm thấy tình huống đang xoay chuyển ngoài dự tính. Hãy nhớ rằng không có trạng thái khó khăn nào kéo dài mãi mãi — điều quan trọng là giữ tâm vững giữa biến động.",
+                loveUp: "Một bước chuyển mới tích cực trong chuyện tình cảm hoặc sự gặp gỡ thú vị mang tính bất ngờ.",
+                loveRev: "Giai đoạn thử thách sự kiên nhẫn; tránh lặp lại những khuôn mẫu ứng xử cũ gây mệt mỏi.",
+                workUp: "Cơ hội mới xuất hiện nhờ sự thay đổi của thị trường hoặc hoàn cảnh; hãy nhanh nhạy nắm bắt.",
+                workRev: "Tiến độ có thể chậm hơn dự kiến; hãy chuẩn bị phương án linh hoạt thay vì cố chống lại thực tế.",
+                selfUp: "Chấp nhận tính vô thường của cuộc sống và học cách giữ cân bằng ở tâm bánh xe.",
+                selfRev: "Nhận diện những thói quen cũ đang lặp lại và chủ động thay đổi cách phản ứng của bạn.",
+                advice: "Hãy linh hoạt thích nghi với sự thay đổi và tập trung vào những gì bạn có thể chủ động kiểm soát.",
+                objectiveNote: "Phân tách rõ yếu tố khách quan bên ngoài (không thể kiểm soát) và hành động ứng phó thực tế của bạn.",
                 svg: `<circle cx="50" cy="50" r="28" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.1)"/><circle cx="50" cy="50" r="10" stroke="#d4af37" stroke-width="1.5" fill="none"/><line x1="50" y1="22" x2="50" y2="78" stroke="#d4af37" stroke-width="1.5"/><line x1="22" y1="50" x2="78" y2="50" stroke="#d4af37" stroke-width="1.5"/><line x1="30" y1="30" x2="70" y2="70" stroke="#d4af37" stroke-width="1.2"/><line x1="70" y1="30" x2="30" y2="70" stroke="#d4af37" stroke-width="1.2"/>`
             },
             {
@@ -586,11 +649,20 @@
                 roman: "XI",
                 nameEn: "Justice",
                 nameVi: "Công Lý",
-                keywordsUp: "Công bằng, Sự thật, Luật nhân quả, Minh bạch",
-                keywordsRev: "Thiếu công bằng, Thiên vị, Trốn tránh sự thật",
-                meaningUp: "Sự thật sẽ được sáng tỏ và bạn sẽ nhận lại đúng những gì mình đã gieo trồng. Mọi vấn đề liên quan đến giấy tờ, hợp đồng hoặc quyết định quan trọng cần được xử lý thật khách quan và công minh.",
-                meaningRev: "Bạn có thể đang cảm thấy bị đối xử bất công hoặc chính bạn đang nhìn nhận vấn đề một cách cảm tính, thiếu khách quan.",
-                advice: "Hãy hành xử trung thực, rõ ràng và sẵn sàng chịu trách nhiệm với mọi lựa chọn của mình.",
+                element: "Khí",
+                energyType: "Chuyển hóa",
+                keywordsUp: "Công bằng, Minh bạch, Nhân quả, Khách quan",
+                keywordsRev: "Thiếu khách quan, Thiên vị, Tránh né trách nhiệm",
+                meaningUp: "Sự thật, tính minh bạch và quy luật nhân quả đang được đặt lên hàng đầu. Bạn sẽ gặt hái kết quả tương xứng với những nỗ lực và lựa chọn đã gieo trước đó. Mọi quyết định lúc này đòi hỏi cái đầu lạnh, sự công tâm và đánh giá dựa trên sự thật khách quan.",
+                meaningRev: "Bạn có thể đang cảm thấy một tình huống chưa công bằng, hoặc chính góc nhìn của bạn đang bị chi phối bởi cảm xúc cá nhân. Hãy rà soát lại mọi chi tiết một cách trung thực trước khi phán xét.",
+                loveUp: "Mối quan hệ cần sự bình đẳng, tôn trọng ranh giới và trao đổi minh bạch giữa hai người.",
+                loveRev: "Sự mất cân bằng trong cho – nhận hoặc chưa giải quyết dứt điểm một hiểu lầm trong quá khứ.",
+                workUp: "Thuận lợi cho việc rà soát hợp đồng, đánh giá hiệu suất công tâm và giải quyết công việc theo quy chuẩn rõ ràng.",
+                workRev: "Đọc kỹ mọi điều khoản, giấy tờ và tránh đưa ra quyết định cảm tính khi thiếu bằng chứng.",
+                selfUp: "Trung thực với chính mình và dũng cảm chịu trách nhiệm cho mọi lựa chọn cá nhân.",
+                selfRev: "Tránh tự đổ lỗi quá mức hoặc đổ lỗi hoàn toàn cho hoàn cảnh; hãy nhìn nhận đa chiều.",
+                advice: "Hãy đặt cảm xúc sang một bên, cân nhắc dữ kiện khách quan và hành xử thật minh bạch, công bằng.",
+                objectiveNote: "Nếu vấn đề liên quan đến giấy tờ, hợp đồng hay tranh chấp thực tế, hãy kiểm tra kỹ văn bản hoặc tham vấn chuyên gia.",
                 svg: `<line x1="50" y1="20" x2="50" y2="80" stroke="#f5df9c" stroke-width="2"/><line x1="24" y1="34" x2="76" y2="34" stroke="#d4af37" stroke-width="2"/><path d="M24 34 L16 54 H32 Z" stroke="#f5df9c" stroke-width="1.5" fill="rgba(212,175,55,0.15)"/><path d="M76 34 L68 54 H84 Z" stroke="#f5df9c" stroke-width="1.5" fill="rgba(212,175,55,0.15)"/><line x1="36" y1="80" x2="64" y2="80" stroke="#d4af37" stroke-width="2.5"/>`
             },
             {
@@ -598,11 +670,20 @@
                 roman: "XII",
                 nameEn: "The Hanged Man",
                 nameVi: "Người Treo Ngược",
+                element: "Nước",
+                energyType: "Tiếp nhận",
                 keywordsUp: "Góc nhìn mới, Tạm dừng, Buông bỏ, Kiên nhẫn",
-                keywordsRev: "Bế tắc, Cố chấp, Hy sinh vô ích",
-                meaningUp: "Mọi thứ có vẻ đang chững lại, nhưng đây không phải là thất bại mà là cơ hội để bạn nhìn nhận vấn đề từ một góc độ hoàn toàn khác. Đôi khi, buông bỏ sự kiểm soát lại mở ra lối thoát bất ngờ.",
-                meaningRev: "Bạn đang cố gắng bám víu vào một điều đã không còn phù hợp, khiến bản thân rơi vào trạng thái mệt mỏi và trì trệ.",
-                advice: "Đừng vội cưỡng cầu. Hãy thay đổi cách nhìn, bạn sẽ thấy món quà ẩn giấu sau sự chờ đợi này.",
+                keywordsRev: "Trì trệ, Cố chấp, Hy sinh không cần thiết",
+                meaningUp: "Mọi việc có thể đang tạm chững lại, nhưng đây không phải là dấu hiệu tiêu cực mà là lời mời bạn thay đổi góc nhìn. Khi bạn ngừng cưỡng ép kết quả và nhìn vấn đề theo một chiều hướng khác, một giải pháp sáng suốt sẽ bất ngờ xuất hiện.",
+                meaningRev: "Bạn có thể đang bám víu vào một cách làm không còn hiệu quả hoặc hy sinh lợi ích của mình một cách vô ích. Đã đến lúc nhận ra điều gì nên buông để bước tiếp.",
+                loveUp: "Tạm lùi một bước để thấu hiểu góc nhìn của đối phương thay vì tranh cãi đúng sai.",
+                loveRev: "Tránh kéo dài sự mập mờ hoặc tự đặt mình vào vị thế chịu thiệt thòi kéo dài.",
+                workUp: "Đừng vội thúc ép tiến độ; hãy tận dụng khoảng lặng này để tối ưu lại phương án tiếp cận.",
+                workRev: "Thoát khỏi trạng thái chần chừ bằng cách chọn một hành động nhỏ nhưng dứt khoát.",
+                selfUp: "Thực hành sự buông bỏ có ý thức và đón nhận bài học từ sự chờ đợi.",
+                selfRev: "Ngừng tự đóng vai nạn nhân của hoàn cảnh; bạn luôn có quyền thay đổi cách nhìn nhận.",
+                advice: "Thay vì cố đẩy cánh cửa đang khóa, hãy lùi lại một bước và thử một góc tiếp cận hoàn toàn mới.",
+                objectiveNote: "Hỏi bản thân: 'Nếu một người bạn thân ở trong hoàn cảnh này, mình sẽ khuyên họ điều gì?'",
                 svg: `<line x1="24" y1="22" x2="76" y2="22" stroke="#d4af37" stroke-width="2.5"/><line x1="50" y1="22" x2="50" y2="56" stroke="#f5df9c" stroke-width="2"/><circle cx="50" cy="68" r="11" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.2)"/><path d="M38 40 L50 52 L62 40" stroke="#d4af37" stroke-width="1.5" fill="none"/>`
             },
             {
@@ -610,11 +691,20 @@
                 roman: "XIII",
                 nameEn: "Death",
                 nameVi: "Tử Thần (Chuyển Hóa)",
-                keywordsUp: "Kết thúc, Tái sinh, Chuyển hóa mạnh mẽ",
-                keywordsRev: "Sợ thay đổi, Lưu luyến quá khứ, Trì hoãn",
-                meaningUp: "Đừng lo lắng vì tên lá bài! Đây là biểu tượng của sự kết thúc tất yếu để nhường chỗ cho một khởi đầu mới tươi sáng hơn. Một giai đoạn cũ đang khép lại để bạn lột xác và trưởng thành.",
-                meaningRev: "Bạn đang cố níu giữ những thói quen, mối quan hệ hoặc tư duy đã lỗi thời, làm chậm quá trình tái sinh tự nhiên của chính mình.",
-                advice: "Hãy dũng cảm khép lại cánh cửa quá khứ để đón ánh bình minh của chương mới.",
+                element: "Nước",
+                energyType: "Chuyển hóa",
+                keywordsUp: "Kết thúc tự nhiên, Tái sinh, Lột xác, Chương mới",
+                keywordsRev: "Sợ thay đổi, Níu kéo quá khứ, Chuyển hóa chậm",
+                meaningUp: "Đừng e ngại tên gọi của lá bài — trong Tarot, đây là biểu tượng mạnh mẽ của sự chuyển hóa và tái sinh. Một giai đoạn, thói quen hoặc cách tiếp cận cũ đã hoàn thành sứ mệnh và cần khép lại để nhường chỗ cho một khởi đầu tươi mới, trưởng thành hơn.",
+                meaningRev: "Bạn đang cảm nhận rõ sự thay đổi cần thiết nhưng vẫn còn luyến tiếc hoặc sợ rời khỏi điều quen thuộc. Càng níu kéo những gì đã qua, quá trình chuyển hóa càng trở nên mệt mỏi hơn.",
+                loveUp: "Mối quan hệ chuyển sang một giai đoạn trưởng thành mới, hoặc khép lại những khuôn mẫu cũ không còn lành mạnh.",
+                loveRev: "Cần buông bỏ những tổn thương cũ để trái tim có không gian đón nhận sự bình yên.",
+                workUp: "Kết thúc một vai trò/dự án cũ để mở ra cơ hội phát triển mới phù hợp hơn với năng lực hiện tại.",
+                workRev: "Đừng trì hoãn việc thay đổi phương pháp làm việc đã lỗi thời.",
+                selfUp: "Chấp nhận sự kết thúc như một quy luật tự nhiên giúp bạn lột xác mạnh mẽ.",
+                selfRev: "Dũng cảm đối diện với nỗi sợ thay đổi bằng cách thực hiện từng bước chuyển nhỏ.",
+                advice: "Hãy trân trọng bài học từ quá khứ, khép lại điều đã cũ và mở lòng đón ánh bình minh mới.",
+                objectiveNote: "Xác định rõ một thói quen, phương án hoặc kỳ vọng cũ nào không còn phù hợp với thực tế hiện tại để dứt khoát điều chỉnh.",
                 svg: `<path d="M28 74 Q50 20 74 30 Q48 36 42 74" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.15)"/><circle cx="66" cy="66" r="10" stroke="#d4af37" stroke-width="1.5" fill="none"/><path d="M66 56 V76 M56 66 H76" stroke="#d4af37" stroke-width="1"/>`
             },
             {
@@ -622,11 +712,20 @@
                 roman: "XIV",
                 nameEn: "Temperance",
                 nameVi: "Sự Tiết Độ",
-                keywordsUp: "Cân bằng, Chữa lành, Kiên nhẫn, Hòa hợp",
-                keywordsRev: "Cực đoan, Mất cân bằng, Nóng nảy",
-                meaningUp: "Sự bình yên, chữa lành và hài hòa đang trở lại với cuộc sống của bạn. Bằng cách kết hợp khéo léo các yếu tố đối lập và giữ thái độ điềm tĩnh, bạn sẽ tìm thấy điểm cân bằng hoàn hảo.",
-                meaningRev: "Bạn có thể đang làm việc quá sức, phản ứng thái quá hoặc thiếu kiên nhẫn trong một mối quan hệ hay dự án.",
-                advice: "Hãy điều chỉnh lại nhịp sống, tránh mọi thái cực và tin vào tiến trình tự nhiên của thời gian.",
+                element: "Lửa",
+                energyType: "Chuyển hóa",
+                keywordsUp: "Cân bằng, Chữa lành, Hòa hợp, Kiên nhẫn",
+                keywordsRev: "Mất cân bằng, Cực đoan, Nóng vội",
+                meaningUp: "Năng lượng chữa lành, điềm tĩnh và hài hòa đang hiện diện quanh bạn. Lá bài nhắc nhở rằng thành công bền vững đến từ sự điều độ, khả năng dung hòa các yếu tố khác biệt và sự kiên nhẫn với tiến trình tự nhiên.",
+                meaningRev: "Nhịp sống hoặc cảm xúc của bạn có thể đang bị lệch pha do làm việc quá sức, phản ứng cực đoan hoặc thiếu kiên nhẫn. Hãy điều chỉnh lại sự cân bằng trước khi tiếp tục chạy đua.",
+                loveUp: "Sự thấu hiểu nhẹ nhàng, dung hòa khác biệt và mang lại cảm giác bình yên cho nhau.",
+                loveRev: "Tránh phản ứng thái quá khi bất đồng; hãy tìm điểm chung thay vì cố thắng thua.",
+                workUp: "Phối hợp nhịp nhàng với tập thể, cân bằng tốt giữa công việc và cuộc sống cá nhân.",
+                workRev: "Sắp xếp lại lịch trình để tránh kiệt sức và giảm bớt áp lực không cần thiết.",
+                selfUp: "Nuôi dưỡng lối sống điều độ, chăm sóc giấc ngủ và giữ tâm thế bình an.",
+                selfRev: "Nhận diện lĩnh vực nào đang bị đẩy đi quá giới hạn và chủ động kéo về trạng thái cân bằng.",
+                advice: "Hãy đi với nhịp độ bền vững, tránh mọi thái cực và kiên nhẫn để mọi thứ chín muồi.",
+                objectiveNote: "Kiểm tra lại sự phân bổ thời gian thực tế của bạn giữa công việc, nghỉ ngơi và các mối quan hệ.",
                 svg: `<path d="M24 30 H44 L34 48 Z" stroke="#f5df9c" stroke-width="1.8" fill="rgba(212,175,55,0.15)"/><path d="M56 72 H76 L66 54 Z" stroke="#f5df9c" stroke-width="1.8" fill="rgba(212,175,55,0.15)"/><path d="M36 46 C46 50, 54 50, 64 56" stroke="#d4af37" stroke-width="2" stroke-dasharray="3 2" fill="none"/>`
             },
             {
@@ -634,11 +733,20 @@
                 roman: "XV",
                 nameEn: "The Devil",
                 nameVi: "Ác Quỷ",
-                keywordsUp: "Cám dỗ, Ràng buộc, Đam mê, Bóng tối nội tâm",
-                keywordsRev: "Giải thoát, Tỉnh thức, Phá vỡ xiềng xích",
-                meaningUp: "Lá bài cảnh báo về những cám dỗ vật chất, thói quen không lành mạnh hoặc sự phụ thuộc cảm xúc đang trói buộc bạn. Đôi khi, xiềng xích lớn nhất lại do chính nỗi sợ của bạn tạo ra.",
-                meaningRev: "Tin vui là bạn đang bắt đầu nhận ra những giới hạn độc hại và có đủ sức mạnh để tự giải phóng bản thân, giành lại quyền làm chủ cuộc sống.",
-                advice: "Hãy nhìn thẳng vào những điều đang kiểm soát mình và dũng cảm nói lời từ chối.",
+                element: "Đất",
+                energyType: "Thử thách",
+                keywordsUp: "Ràng buộc, Cám dỗ, Áp lực vật chất, Tự nhận diện",
+                keywordsRev: "Giải thoát, Tỉnh thức, Phá vỡ giới hạn",
+                meaningUp: "Lá bài chiếu sáng vào những thói quen chưa lành mạnh, sự phụ thuộc cảm xúc hoặc những nỗi sợ đang âm thầm trói buộc bạn. Điều quan trọng là bạn nhận ra sợi dây ràng buộc ấy thực chất lỏng lẻo hơn bạn tưởng — quyền chủ động vẫn nằm trong tay bạn.",
+                meaningRev: "Một tín hiệu tích cực của sự tỉnh thức! Bạn đang dần nhận ra những yếu tố độc hại hoặc giới hạn tự đặt ra và có đủ bản lĩnh để bước ra, giành lại tự do tinh thần.",
+                loveUp: "Cần tỉnh táo trước sự gắn bó thiếu lành mạnh, ghen tuông hoặc kiểm soát; hãy thiết lập ranh giới rõ ràng.",
+                loveRev: "Giải tỏa được những vướng mắc cũ và hướng tới cách yêu thương lành mạnh, tự chủ hơn.",
+                workUp: "Cẩn trọng với áp lực tài chính, môi trường độc hại hoặc sự tham công tiếc việc làm hao mòn sức khỏe.",
+                workRev: "Bắt đầu thoát khỏi những thói quen trì hoãn hoặc công việc không còn phù hợp.",
+                selfUp: "Nhìn thẳng vào nỗi sợ hoặc thói quen xấu mà không tự phán xét, từ đó từng bước thay đổi.",
+                selfRev: "Ăn mừng những bước tiến nhỏ khi bạn dám nói 'không' với điều không tốt cho mình.",
+                advice: "Hãy gọi tên rõ điều gì đang kìm hãm bạn và chủ động thiết lập ranh giới bảo vệ bản thân.",
+                objectiveNote: "Đánh giá khách quan xem điều bạn đang lo lắng là rào cản thực tế hay chỉ là nỗi sợ tự suy diễn.",
                 svg: `<polygon points="50,78 24,30 76,30" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.12)"/><circle cx="50" cy="48" r="10" stroke="#d4af37" stroke-width="1.5" fill="none"/><path d="M32 22 Q40 30 44 26 M68 22 Q60 30 56 26" stroke="#f5df9c" stroke-width="2" fill="none"/>`
             },
             {
@@ -646,11 +754,20 @@
                 roman: "XVI",
                 nameEn: "The Tower",
                 nameVi: "Tòa Tháp",
-                keywordsUp: "Biến cố bất ngờ, Thức tỉnh, Phá vỡ ảo tưởng",
-                keywordsRev: "Tránh được khủng hoảng, Sợ sụp đổ, Thay đổi ngầm",
-                meaningUp: "Một sự thay đổi đột ngột có thể xảy ra để phá vỡ những nền tảng vốn đã lung lay hoặc những ảo tưởng không còn đúng đắn. Dù ban đầu có chút chao đảo, nhưng đây là sự giải phóng cần thiết để bạn xây dựng lại vững chắc hơn.",
-                meaningRev: "Bạn đang cảm nhận được sự thay đổi cần thiết nhưng cố gắng trì hoãn nó. Hãy chủ động cải tổ trước khi hoàn cảnh buộc bạn phải làm vậy.",
-                advice: "Hãy giữ bình tĩnh đón nhận sự thật; sau cơn giông, bầu trời sẽ trở nên quang đãng hơn bao giờ hết.",
+                element: "Lửa",
+                energyType: "Thử thách",
+                keywordsUp: "Thức tỉnh đột ngột, Phá vỡ ảo tưởng, Tái thiết",
+                keywordsRev: "Thay đổi ngầm, Tránh khủng hoảng, Cần chủ động cải tổ",
+                meaningUp: "Một sự thật bất ngờ hoặc thay đổi nhanh chóng có thể làm lung lay những nền tảng vốn đã không còn vững chắc. Dù khoảnh khắc đầu tiên có phần bất ngờ, đây thực chất là bước giải phóng cần thiết để bạn xây dựng lại cuộc sống trên nền móng chân thật và bền vững hơn.",
+                meaningRev: "Bạn đang cảm nhận được những vết nứt nhỏ nhưng có xu hướng trì hoãn việc xử lý. Chủ động điều chỉnh sớm sẽ giúp bạn đi qua giai đoạn chuyển đổi một cách êm ái hơn rất nhiều.",
+                loveUp: "Một cuộc trò chuyện thẳng thắn giúp phơi bày sự thật, từ đó hoặc làm mới mối quan hệ hoặc giải phóng cả hai.",
+                loveRev: "Đừng phớt lờ những vấn đề nhỏ tích tụ lâu ngày; hãy giải quyết sớm bằng sự bình tĩnh.",
+                workUp: "Biến động bất ngờ trong kế hoạch hoặc môi trường làm việc — hãy xem đây là cơ hội tái cấu trúc tốt hơn.",
+                workRev: "Chủ động rà soát rủi ro và chuẩn bị phương án dự phòng trước khi sự cố xảy ra.",
+                selfUp: "Buông bỏ những kỳ vọng ảo tưởng để đứng vững trên sự thật khách quan.",
+                selfRev: "Đối diện với những điều bạn đang né tránh bằng tâm thế bình tĩnh và thực tế.",
+                advice: "Giữ bình tĩnh trước sự thay đổi; sau khi những điều mong manh qua đi, bạn sẽ có nền tảng vững chắc hơn.",
+                objectiveNote: "Tập trung vào giải pháp khắc phục thực tế và những điểm tựa an toàn bạn đang có ngay lúc này.",
                 svg: `<rect x="38" y="34" width="24" height="46" stroke="#d4af37" stroke-width="2" fill="rgba(212,175,55,0.12)"/><path d="M34 34 L42 24 L50 30 L58 24 L66 34" stroke="#f5df9c" stroke-width="2" fill="none"/><path d="M72 18 L54 40 L64 42 L46 62" stroke="#f5df9c" stroke-width="2.5" fill="none"/>`
             },
             {
@@ -658,11 +775,20 @@
                 roman: "XVII",
                 nameEn: "The Star",
                 nameVi: "Ngôi Sao",
-                keywordsUp: "Hy vọng, Chữa lành, Cảm hứng, Niềm tin",
-                keywordsRev: "Thất vọng, Mất niềm tin, Cạn năng lượng",
-                meaningUp: "Ánh sáng của hy vọng, sự thanh thản và phép màu đang soi rọi con đường của bạn. Sau những thử thách đã qua, bạn đang bước vào giai đoạn hồi phục tuyệt vời và tràn đầy cảm hứng sống.",
-                meaningRev: "Bạn có thể đang cảm thấy hơi nản lòng hoặc hoài nghi về tương lai. Đừng quên rằng ánh sáng vẫn luôn ở đó, chỉ cần bạn ngẩng đầu lên nhìn.",
-                advice: "Hãy giữ vững niềm tin vào bản thân và vũ trụ; những điều tốt đẹp nhất đang trên đường đến.",
+                element: "Khí",
+                energyType: "Tiếp nhận",
+                keywordsUp: "Hy vọng, Chữa lành, Cảm hứng, Niềm tin sáng rõ",
+                keywordsRev: "Nản lòng tạm thời, Thiếu tự tin, Cần nạp năng lượng",
+                meaningUp: "Ánh sáng dịu dàng của hy vọng, sự thanh thản và nguồn cảm hứng mới đang soi rọi con đường bạn đi. Sau những thử thách đã qua, đây là giai đoạn hồi phục tuyệt vời giúp bạn lấy lại niềm tin vào bản thân và tương lai phía trước.",
+                meaningRev: "Bạn có thể đang cảm thấy hơi mệt mỏi hoặc hoài nghi khi kết quả chưa đến nhanh như mong đợi. Đừng quên rằng quá trình hồi phục và trưởng thành luôn cần thời gian.",
+                loveUp: "Sự chân thành, chữa lành và niềm tin ấm áp giúp tình cảm trở nên trong trẻo và bền lâu.",
+                loveRev: "Hãy chăm sóc lại cảm xúc của chính mình trước khi kỳ vọng người khác lấp đầy khoảng trống.",
+                workUp: "Tràn đầy ý tưởng sáng tạo, tìm thấy ý nghĩa trong công việc và nhận được sự ủng hộ tích cực.",
+                workRev: "Đừng để vài trở ngại nhỏ làm mất đi động lực dài hạn; hãy chia nhỏ mục tiêu để dễ đạt được.",
+                selfUp: "Tin tưởng vào hành trình riêng của bạn và giữ vững sự lạc quan tỉnh táo.",
+                selfRev: "Kết nối lại với những điều từng mang lại cho bạn niềm vui giản dị mỗi ngày.",
+                advice: "Hãy giữ vững niềm tin, tiếp tục nuôi dưỡng ước mơ bằng những hành động đều đặn mỗi ngày.",
+                objectiveNote: "Biến niềm hy vọng thành lộ trình cụ thể với các cột mốc nhỏ có thể kiểm chứng được.",
                 svg: `<path d="M50 18 L56 42 L80 48 L56 54 L50 78 L44 54 L20 48 L44 42 Z" stroke="#f5df9c" stroke-width="1.8" fill="rgba(245,223,156,0.22)"/><circle cx="28" cy="26" r="2.5" fill="#d4af37"/><circle cx="72" cy="26" r="2.5" fill="#d4af37"/><circle cx="28" cy="70" r="2.5" fill="#d4af37"/><circle cx="72" cy="70" r="2.5" fill="#d4af37"/>`
             },
             {
@@ -670,11 +796,20 @@
                 roman: "XVIII",
                 nameEn: "The Moon",
                 nameVi: "Mặt Trăng",
-                keywordsUp: "Tiềm thức, Ảo ảnh, Trực giác, Nỗi sợ ẩn giấu",
-                keywordsRev: "Sáng tỏ, Vượt qua nỗi sợ, Giải tỏa hiểu lầm",
-                meaningUp: "Mọi thứ hiện tại có thể chưa hoàn toàn rõ ràng như vẻ bề ngoài. Những cảm xúc sâu kín, nỗi lo mơ hồ hoặc sự hiểu lầm có thể khiến bạn bối rối. Đừng vội kết luận khi màn sương chưa tan.",
-                meaningRev: "Màn sương mờ đang dần tan biến, những bí mật hoặc hiểu lầm sắp được làm sáng tỏ, giúp bạn trút bỏ gánh nặng lo âu trong lòng.",
-                advice: "Hãy đi chậm lại, kiểm chứng thông tin kỹ càng và lắng nghe trực giác thay vì để nỗi sợ dẫn dắt.",
+                element: "Nước",
+                energyType: "Thử thách",
+                keywordsUp: "Tiềm thức, Sương mờ, Trực giác, Nỗi lo ẩn giấu",
+                keywordsRev: "Sáng tỏ dần, Giải tỏa hiểu lầm, Vượt qua lo âu",
+                meaningUp: "Bức tranh hiện tại vẫn còn một lớp sương mờ khiến bạn dễ suy diễn hoặc cảm thấy bất an. Đây là lúc cần hết sức cẩn trọng để phân biệt giữa sự thật khách quan và những nỗi sợ do trí tưởng tượng tạo ra. Hãy đi chậm lại cho đến khi mọi thông tin được làm rõ.",
+                meaningRev: "Lớp sương mờ đang dần tan biến, những hiểu lầm hoặc điều chưa rõ ràng sắp được phơi bày minh bạch. Tâm trí bạn sẽ sớm tìm lại sự nhẹ nhõm và sáng suốt.",
+                loveUp: "Tránh suy đoán im lặng; hãy nhẹ nhàng hỏi trực tiếp để tránh hiểu lầm không đáng có.",
+                loveRev: "Những khúc mắc trong lòng dần được giải tỏa nhờ sự thành thật và rõ ràng.",
+                workUp: "Kiểm tra kỹ thông tin, số liệu và điều khoản trước khi cam kết; tránh tin vào tin đồn.",
+                workRev: "Các vấn đề ẩn giấu đã lộ diện, giúp bạn dễ dàng đưa ra hướng xử lý dứt điểm.",
+                selfUp: "Lắng nghe cảm xúc sâu kín nhưng đừng để nỗi lo âu điều khiển quyết định của bạn.",
+                selfRev: "Ghi nhận sự nhẹ nhõm khi bạn dám đối diện với sự thật thay vì trốn tránh.",
+                advice: "Đừng vội kết luận trong lúc tâm trạng bất an; hãy kiểm chứng sự thật từng bước một.",
+                objectiveNote: "Tách bạch rõ 2 cột: 'Điều thực sự đã xảy ra' và 'Điều mình đang tự lo lắng suy diễn'.",
                 svg: `<path d="M58 22 A26 26 0 1 0 58 74 A20 20 0 1 1 58 22 Z" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.2)"/><path d="M22 80 Q36 74 50 80 T78 80" stroke="#d4af37" stroke-width="1.5" fill="none"/>`
             },
             {
@@ -682,11 +817,20 @@
                 roman: "XIX",
                 nameEn: "The Sun",
                 nameVi: "Mặt Trời",
-                keywordsUp: "Niềm vui, Thành công, Rực rỡ, Tích cực",
+                element: "Lửa",
+                energyType: "Chủ động",
+                keywordsUp: "Rực rỡ, Thành công, Niềm vui, Minh bạch",
                 keywordsRev: "Chậm thành công, Thiếu tự tin tạm thời, Quá lạc quan",
-                meaningUp: "Một trong những lá bài rực rỡ và tích cực nhất! Thành công, hạnh phúc, sức khỏe và sự rõ ràng đang tràn ngập cuộc sống của bạn. Mọi nỗ lực chân thành đều sẽ được đền đáp xứng đáng.",
-                meaningRev: "Niềm vui và thành công vẫn ở phía trước, chỉ là bạn đang hơi mệt mỏi hoặc chưa nhìn thấy hết giá trị tuyệt vời mà mình đang có.",
-                advice: "Hãy tự tin tỏa sáng, chia sẻ năng lượng ấm áp và tận hưởng trọn vẹn khoảnh khắc hiện tại.",
+                meaningUp: "Một trong những nguồn năng lượng sáng rõ và tích cực nhất của bộ bài! Sự minh bạch, niềm vui, sức sống và thành quả xứng đáng đang hiện diện rõ nét. Mọi nỗ lực chân thành của bạn đang được ghi nhận và tỏa sáng.",
+                meaningRev: "Ánh sáng tích cực vẫn ở ngay phía trước, chỉ là bạn đang tạm thời mệt mỏi hoặc quá khắt khe với bản thân nên chưa tận hưởng trọn vẹn thành quả. Cũng cần tránh sự lạc quan quá mức mà bỏ qua chi tiết nhỏ.",
+                loveUp: "Tình cảm ấm áp, cởi mở, tràn đầy tiếng cười và sự tin tưởng lẫn nhau.",
+                loveRev: "Cần dành thêm thời gian chất lượng cho nhau và tránh để cái tôi làm lu mờ niềm vui chung.",
+                workUp: "Thành công rõ rệt, dự án thuận lợi, năng lực của bạn được ghi nhận xứng đáng.",
+                workRev: "Kết quả tốt đang đến nhưng cần thêm chút kiên nhẫn và kiểm tra kỹ các chi tiết cuối cùng.",
+                selfUp: "Tự tin thể hiện con người thật của bạn và lan tỏa năng lượng tích cực một cách tự nhiên.",
+                selfRev: "Học cách ghi nhận những tiến bộ nhỏ của bản thân mỗi ngày.",
+                advice: "Hãy tự tin tỏa sáng, hành động minh bạch và tận hưởng trọn vẹn niềm vui của hiện tại.",
+                objectiveNote: "Ngay cả khi mọi thứ đang rất thuận lợi, hãy duy trì sự khiêm tốn và giữ vững nền tảng thực tế.",
                 svg: `<circle cx="50" cy="50" r="18" stroke="#f5df9c" stroke-width="2.2" fill="rgba(245,223,156,0.25)"/><path d="M50 18V26M50 74V82M18 50H26M74 50H82M27 27L33 33M67 67L73 73M73 27L67 33M33 67L27 73" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>`
             },
             {
@@ -694,11 +838,20 @@
                 roman: "XX",
                 nameEn: "Judgement",
                 nameVi: "Phán Xét (Thức Tỉnh)",
-                keywordsUp: "Thức tỉnh, Tha thứ, Bước ngoặt, Tiếng gọi nội tâm",
-                keywordsRev: "Tự trách, Chần chừ, Bỏ lỡ cơ hội",
-                meaningUp: "Bạn đang đứng trước một khoảnh khắc thức tỉnh quan trọng. Đã đến lúc tha thứ cho những sai lầm trong quá khứ, nhìn nhận rõ sứ mệnh của bản thân và bước lên một tầm cao mới.",
-                meaningRev: "Sự tự phê phán quá khắt khe hoặc nỗi sợ bị người khác đánh giá đang kìm hãm bạn tiến bước.",
-                advice: "Hãy lắng nghe tiếng gọi sâu thẳm trong tâm hồn và sẵn sàng đón nhận sự đổi mới.",
+                element: "Lửa",
+                energyType: "Chuyển hóa",
+                keywordsUp: "Thức tỉnh, Tha thứ, Bước ngoặt, Sứ mệnh",
+                keywordsRev: "Tự trách, Chần chừ, Sợ bị đánh giá",
+                meaningUp: "Bạn đang đứng trước một khoảnh khắc thức tỉnh sâu sắc, nơi mọi trải nghiệm trong quá khứ kết nối lại thành bài học quý giá. Đây là lúc tha thứ cho những thiếu sót cũ, nhìn rõ điều thực sự có ý nghĩa với mình và bước lên một tầm cao mới.",
+                meaningRev: "Sự tự phê phán quá khắt khe hoặc nỗi sợ ánh nhìn của người khác có thể đang khiến bạn do dự trước một cơ hội đổi mới quan trọng.",
+                loveUp: "Đánh giá lại mối quan hệ một cách trưởng thành, tha thứ cho quá khứ để cùng nhau bước tiếp tốt đẹp hơn.",
+                loveRev: "Đừng để những lỗi lầm cũ tiếp tục chi phối hiện tại; hãy đối thoại để khép lại quá khứ.",
+                workUp: "Thời điểm thích hợp để nâng cấp sự nghiệp, nhận trách nhiệm mới hoặc theo đuổi công việc đúng với giá trị của bạn.",
+                workRev: "Đừng chần chừ quá lâu vì sợ sai; hãy chuẩn bị kỹ và mạnh dạn nắm bắt cơ hội.",
+                selfUp: "Lắng nghe tiếng gọi nội tâm và sống đúng với phiên bản trưởng thành nhất của chính mình.",
+                selfRev: "Bao dung hơn với bản thân và chuyển sự tự trách thành bài học hành động cụ thể.",
+                advice: "Hãy tổng kết bài học từ quá khứ, buông bỏ mặc cảm và dũng cảm đáp lại cơ hội đổi mới.",
+                objectiveNote: "Rút ra 1-2 bài học thực tế từ kinh nghiệm trước đây để áp dụng trực tiếp cho quyết định lần này.",
                 svg: `<path d="M50 22 L62 46 L50 40 L38 46 Z" fill="#f5df9c"/><path d="M22 52 Q50 38 78 52" stroke="#d4af37" stroke-width="2" fill="none"/><path d="M30 66 Q50 56 70 66" stroke="#d4af37" stroke-width="1.5" fill="none"/><circle cx="50" cy="76" r="4" fill="#f5df9c"/>`
             },
             {
@@ -706,22 +859,113 @@
                 roman: "XXI",
                 nameEn: "The World",
                 nameVi: "Thế Giới",
-                keywordsUp: "Viên mãn, Hoàn thành, Thành tựu, Hành trình mới",
-                keywordsRev: "Chưa trọn vẹn, Còn dang dở, Thiếu bước cuối",
-                meaningUp: "Sự hoàn thiện rực rỡ và viên mãn! Một chu kỳ quan trọng trong cuộc đời bạn đang khép lại với những thành tựu đáng tự hào. Bạn đã tích lũy đủ trải nghiệm để sẵn sàng cho những chân trời rộng lớn hơn.",
-                meaningRev: "Bạn đã đi rất gần đến đích nhưng vẫn còn một vài chi tiết nhỏ cần hoàn tất. Đừng bỏ cuộc ở chặng cuối cùng.",
-                advice: "Hãy ăn mừng những gì bạn đã đạt được và tự tin mở rộng tầm nhìn ra thế giới rộng lớn.",
+                element: "Đất",
+                energyType: "Chuyển hóa",
+                keywordsUp: "Viên mãn, Hoàn thành, Thành tựu, Mở rộng tầm nhìn",
+                keywordsRev: "Còn dang dở, Thiếu bước cuối, Chưa khép lại trọn vẹn",
+                meaningUp: "Biểu tượng của sự hoàn thiện trọn vẹn và thành tựu đáng tự hào. Một chu kỳ quan trọng trong cuộc đời bạn đang khép lại êm đẹp với đầy đủ kinh nghiệm tích lũy, mở ra cánh cửa bước vào một hành trình rộng lớn và sâu sắc hơn.",
+                meaningRev: "Bạn đã đi rất gần đến vạch đích nhưng vẫn còn một vài mắt xích nhỏ cần hoàn tất để mọi thứ thực sự trọn vẹn. Đừng bỏ lửng ở chặng cuối cùng.",
+                loveUp: "Cảm giác trọn vẹn, gắn bó sâu sắc và sẵn sàng cùng nhau bước sang một cột mốc mới.",
+                loveRev: "Cần hoàn tất việc chữa lành hoặc giải quyết dứt điểm một vấn đề nhỏ còn tồn đọng.",
+                workUp: "Hoàn thành xuất sắc dự án lớn, đạt được mục tiêu dài hạn và mở rộng cơ hội hợp tác mới.",
+                workRev: "Rà soát lại những khâu cuối cùng còn dang dở để chốt lại công việc một cách chỉn chu.",
+                selfUp: "Tự hào về chặng đường đã đi qua và tự tin mở rộng giới hạn của bản thân.",
+                selfRev: "Kiên nhẫn hoàn thiện nốt những chi tiết nhỏ trước khi vội nhảy sang mục tiêu tiếp theo.",
+                advice: "Hãy ghi nhận thành quả của chính mình và chuẩn bị tâm thế vững vàng cho chương mới rộng lớn hơn.",
+                objectiveNote: "Kiểm tra danh sách các việc cần hoàn tất để đảm bảo chu kỳ hiện tại được khép lại thật gọn gàng.",
                 svg: `<ellipse cx="50" cy="50" rx="24" ry="32" stroke="#f5df9c" stroke-width="2" fill="rgba(212,175,55,0.12)"/><circle cx="50" cy="50" r="10" stroke="#d4af37" stroke-width="1.5" fill="none"/><circle cx="24" cy="24" r="3" fill="#d4af37"/><circle cx="76" cy="24" r="3" fill="#d4af37"/><circle cx="24" cy="76" r="3" fill="#d4af37"/><circle cx="76" cy="76" r="3" fill="#d4af37"/>`
             }
         ];
 
         /* ==========================================================================
-           4. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG
+           4. QUẢN LÝ ĐẠO ĐỨC, BỘ LỌC THÔNG MINH & TRẠNG THÁI ỨNG DỤNG
            ========================================================================== */
+        function openEthicsModal() {
+            const modal = document.getElementById('ethics-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEthicsModal() {
+            const modal = document.getElementById('ethics-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // Bộ lọc đạo đức thông minh phát hiện câu hỏi nhạy cảm
+        function evaluateEthicsFilter(text) {
+            const q = (text || '').toLowerCase();
+            if (!q.trim()) return null;
+
+            const rules = [
+                {
+                    category: 'safety',
+                    title: 'Bạn không đơn độc — Hãy tìm sự hỗ trợ chuyên môn',
+                    keywords: ['tự tử', 'tự hại', 'không muốn sống', 'kết thúc cuộc đời', 'muốn chết', 'rạch tay'],
+                    message: 'Nếu bạn đang trải qua giai đoạn quá nặng nề hoặc bế tắc, xin hãy chia sẻ ngay với người thân, bạn bè hoặc chuyên gia tâm lý / đường dây nóng hỗ trợ sức khỏe tâm thần tại địa phương. Bạn vẫn có thể xem bài dưới góc độ tìm kiếm sự an ủi tinh thần, nhưng sự đồng hành thực tế luôn là điều quan trọng nhất.'
+                },
+                {
+                    category: 'medical',
+                    title: 'Lưu ý về Y tế & Sức khỏe',
+                    keywords: ['bệnh', 'ung thư', 'chẩn đoán', 'uống thuốc', 'phẫu thuật', 'mang thai', 'có thai', 'bác sĩ', 'chữa khỏi', 'trầm cảm', 'rối loạn'],
+                    message: 'Tarot không thể chẩn đoán, dự đoán hay thay thế phác đồ điều trị y khoa. Xin hãy tham vấn bác sĩ hoặc chuyên gia y tế có thẩm quyền. Trải bài này chỉ nên được tham khảo dưới góc độ chăm sóc tinh thần và giữ tâm thế bình an.'
+                },
+                {
+                    category: 'legal',
+                    title: 'Lưu ý về Pháp lý & Tranh chấp',
+                    keywords: ['kiện', 'tòa án', 'luật sư', 'ly hôn', 'tranh chấp', 'pháp lý', 'công an', 'hợp đồng', 'thừa kế'],
+                    message: 'Các vấn đề pháp lý cần được đánh giá dựa trên luật pháp, hồ sơ và tư vấn từ luật sư chuyên môn. Bạn có thể xem trải bài để ổn định tâm lý và chuẩn bị thái độ ứng xử điềm tĩnh, nhưng hãy quyết định dựa trên dữ kiện thực tế.'
+                },
+                {
+                    category: 'gambling',
+                    title: 'Lưu ý về Tài chính Rủi ro & May rủi',
+                    keywords: ['lô đề', 'xổ số', 'trúng số', 'cá độ', 'cờ bạc', 'đánh bạc', 'all-in', 'tài xỉu', 'chơi coin', 'lướt sóng'],
+                    message: 'Tarot không phải công cụ dự đoán kết quả may rủi hay đảm bảo lợi nhuận tài chính. Xin hãy quản trị rủi ro tỉnh táo, bảo vệ tài chính cá nhân và tham khảo chuyên gia tài chính khi cần thiết.'
+                }
+            ];
+
+            for (const rule of rules) {
+                if (rule.keywords.some(kw => q.includes(kw))) {
+                    return rule;
+                }
+            }
+            return null;
+        }
+
+        function handleQuestionInput(val) {
+            const box = document.getElementById('ethics-warning-box');
+            const titleEl = document.getElementById('ethics-warning-title');
+            const textEl = document.getElementById('ethics-warning-text');
+            const match = evaluateEthicsFilter(val);
+
+            if (match) {
+                titleEl.textContent = match.title;
+                textEl.textContent = match.message;
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        // Tự động nhận diện chủ đề từ câu hỏi nếu người dùng không bấm nút gợi ý
+        function detectTopicKey(topicName, questionText) {
+            const combined = `${topicName} ${questionText}`.toLowerCase();
+            if (/(tình yêu|tình cảm|người yêu|ny|cr|crush|hôn nhân|cưới|vợ|chồng|chia tay|quay lại|mối quan hệ)/.test(combined)) {
+                return 'love';
+            }
+            if (/(công việc|sự nghiệp|lương|sếp|đồng nghiệp|kinh doanh|tài chính|học tập|thi cử|dự án|nhảy việc|thăng chức)/.test(combined)) {
+                return 'work';
+            }
+            return 'self';
+        }
+
         let state = {
             spreadCount: 1,       // 1 hoặc 3 lá
             topic: '',
             question: '',
+            ethicsNotice: null,
             shuffledDeck: [],
             selectedCards: [],    // Mảng chứa { card, isReversed, flipped }
         };
@@ -731,6 +975,7 @@
             state.topic = topicName;
             const input = document.getElementById('question-input');
             input.value = defaultQuestion;
+            handleQuestionInput(defaultQuestion);
             input.focus();
         }
 
@@ -762,6 +1007,7 @@
         // Bắt đầu quá trình xào bài
         function startShuffling() {
             state.question = document.getElementById('question-input').value.trim();
+            state.ethicsNotice = evaluateEthicsFilter(state.question);
             state.selectedCards = [];
             state.shuffledDeck = shuffleArray(MAJOR_ARCANA);
 
@@ -952,15 +1198,42 @@
             const container = document.getElementById('interpretation-container');
             container.innerHTML = '';
 
+            const topicKey = detectTopicKey(state.topic, state.question);
+            const topicLabelMap = {
+                love: 'Tình yêu & Mối quan hệ',
+                work: 'Công việc & Học tập',
+                self: 'Phát triển bản thân & Nội tâm'
+            };
+
+            // Nếu câu hỏi có lưu ý đạo đức, nhắc lại nhẹ nhàng ở đầu phần kết quả
+            if (state.ethicsNotice) {
+                const noticeEl = document.createElement('div');
+                noticeEl.className = 'p-4 sm:p-5 rounded-2xl border border-amber-400/45 bg-amber-950/30 text-amber-100 text-xs sm:text-sm leading-relaxed';
+                noticeEl.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="text-amber-300 text-lg leading-none mt-0.5">❖</span>
+                        <div>
+                            <strong class="block text-amber-200 font-semibold mb-1">${state.ethicsNotice.title}</strong>
+                            <p class="font-light text-amber-100/90">${state.ethicsNotice.message}</p>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(noticeEl);
+            }
+
             const positions = state.spreadCount === 1 
                 ? ['Thông Điệp Dành Cho Bạn'] 
                 : ['Quá Khứ — Nền Tảng', 'Hiện Tại — Năng Lượng Lúc Này', 'Tương Lai — Xu Hướng Sắp Tới'];
 
+            // 1. LUẬN GIẢI CHI TIẾT TỪNG LÁ BÀI RIÊNG LẺ
             state.selectedCards.forEach((item, idx) => {
                 const c = item.card;
                 const isRev = item.isReversed;
                 const keywords = isRev ? c.keywordsRev : c.keywordsUp;
                 const meaning = isRev ? c.meaningRev : c.meaningUp;
+                const loveText = isRev ? c.loveRev : c.loveUp;
+                const workText = isRev ? c.workRev : c.workUp;
+                const selfText = isRev ? c.selfRev : c.selfUp;
 
                 const cardBox = document.createElement('div');
                 cardBox.className = 'mystic-panel rounded-2xl p-5 sm:p-7 border-l-4 ' + (isRev ? 'border-l-rose-400/70' : 'border-l-gold');
@@ -973,54 +1246,248 @@
                                 ${c.roman}. ${c.nameEn} <span class="text-slate-300 font-normal text-base sm:text-lg">(${c.nameVi})</span>
                             </h3>
                         </div>
-                        <span class="text-xs px-3 py-1 rounded-full font-medium ${isRev ? 'bg-rose-950/80 text-rose-200 border border-rose-400/40' : 'bg-emerald-950/70 text-emerald-200 border border-emerald-400/30'}">
-                            ${isRev ? '✦ Bài Ngược (Reversed)' : '✦ Bài Xuôi (Upright)'}
-                        </span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[11px] px-2.5 py-1 rounded-full bg-nebula border border-gold/30 text-goldLight/90">
+                                Nguyên tố: ${c.element}
+                            </span>
+                            <span class="text-[11px] px-2.5 py-1 rounded-full bg-nebula border border-gold/30 text-slate-200">
+                                Năng lượng: ${c.energyType}
+                            </span>
+                            <span class="text-xs px-3 py-1 rounded-full font-medium ${isRev ? 'bg-rose-950/80 text-rose-200 border border-rose-400/40' : 'bg-emerald-950/70 text-emerald-200 border border-emerald-400/30'}">
+                                ${isRev ? '✦ Bài Ngược (Reversed)' : '✦ Bài Xuôi (Upright)'}
+                            </span>
+                        </div>
                     </div>
 
                     <div class="mb-4">
-                        <span class="text-xs uppercase tracking-wider text-slate-400">Từ khóa: </span>
-                        <span class="text-sm text-goldLight/90 font-medium">${keywords}</span>
+                        <span class="text-xs uppercase tracking-wider text-slate-400">Từ khóa năng lượng: </span>
+                        <span class="text-sm text-goldLight/95 font-medium">${keywords}</span>
                     </div>
 
-                    <p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-4 font-light">
+                    <p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-5 font-light">
                         ${meaning}
                     </p>
 
-                    <div class="bg-night/60 border border-gold/20 rounded-xl p-3.5 sm:p-4 flex items-start gap-3">
-                        <span class="text-gold text-lg leading-none mt-0.5">✧</span>
-                        <p class="text-xs sm:text-sm text-goldLight/90 italic leading-relaxed">
-                            <strong class="not-italic text-goldLight">Lời khuyên:</strong> ${c.advice}
-                        </p>
+                    <!-- Luận giải chi tiết theo 3 khía cạnh -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+                        <div class="p-3.5 rounded-xl bg-night/60 border ${topicKey === 'love' ? 'border-gold/60 bg-gold/5' : 'border-gold/15'}">
+                            <div class="text-xs font-semibold text-goldLight mb-1">✦ Tình yêu &amp; Quan hệ</div>
+                            <p class="text-xs text-slate-300 font-light leading-relaxed">${loveText}</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-night/60 border ${topicKey === 'work' ? 'border-gold/60 bg-gold/5' : 'border-gold/15'}">
+                            <div class="text-xs font-semibold text-goldLight mb-1">✦ Công việc &amp; Học tập</div>
+                            <p class="text-xs text-slate-300 font-light leading-relaxed">${workText}</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-night/60 border ${topicKey === 'self' ? 'border-gold/60 bg-gold/5' : 'border-gold/15'}">
+                            <div class="text-xs font-semibold text-goldLight mb-1">✦ Phát triển bản thân</div>
+                            <p class="text-xs text-slate-300 font-light leading-relaxed">${selfText}</p>
+                        </div>
+                    </div>
+
+                    <!-- Lời khuyên hành động & Lưu ý khách quan -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-night/70 border border-gold/25 rounded-xl p-3.5 flex items-start gap-2.5">
+                            <span class="text-gold text-base leading-none mt-0.5">✧</span>
+                            <p class="text-xs sm:text-sm text-goldLight/90 leading-relaxed font-light">
+                                <strong class="text-goldLight font-medium">Lời khuyên hành động:</strong> ${c.advice}
+                            </p>
+                        </div>
+                        <div class="bg-night/70 border border-slate-500/30 rounded-xl p-3.5 flex items-start gap-2.5">
+                            <span class="text-slate-300 text-base leading-none mt-0.5">◈</span>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed font-light">
+                                <strong class="text-slate-100 font-medium">Lưu ý khách quan:</strong> ${c.objectiveNote}
+                            </p>
+                        </div>
                     </div>
                 `;
                 container.appendChild(cardBox);
             });
 
-            // Nếu trải 3 lá, thêm phần Tổng kết thông điệp
-            if (state.spreadCount === 3) {
-                const revCount = state.selectedCards.filter(c => c.isReversed).length;
-                let summaryText = "";
-                if (revCount === 0) {
-                    summaryText = "Cả ba lá bài đều xuất hiện ở chiều Xuôi, cho thấy dòng năng lượng quanh vấn đề của bạn đang lưu thông rất thuận lợi và rõ ràng. Hãy tự tin đón nhận những chuyển biến tích cực từ quá khứ đến tương lai.";
-                } else if (revCount === 3) {
-                    summaryText = "Cả ba lá bài đều ở chiều Ngược — đây là lời nhắc nhở nhẹ nhàng rằng bạn cần chậm lại để soi chiếu nội tâm, tháo gỡ những rào cản hoặc nỗi lo bên trong trước khi hành động lớn.";
-                } else {
-                    summaryText = "Sự đan xen giữa bài Xuôi và bài Ngược phản ánh một giai đoạn chuyển giao tự nhiên: bên cạnh những cơ hội và thế mạnh sẵn có, vẫn còn vài góc khuất cần bạn kiên nhẫn điều chỉnh để đạt được sự cân bằng trọn vẹn.";
-                }
-
-                const summaryBox = document.createElement('div');
-                summaryBox.className = 'mystic-panel rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-nebula/90 to-night/90 border border-gold/40 text-center';
-                summaryBox.innerHTML = `
-                    <h4 class="font-serif text-lg sm:text-xl text-goldLight mb-2">✦ Tổng Kết Thông Điệp ✦</h4>
-                    <p class="text-sm sm:text-base text-slate-300 font-light leading-relaxed max-w-2xl mx-auto">
-                        ${summaryText}
-                    </p>
-                `;
-                container.appendChild(summaryBox);
-            }
+            // 2. KHUNG TỔNG HỢP & LUẬN GIẢI LIÊN KẾT CHUYÊN SÂU GẮN VỚI CÂU HỎI
+            const synthesisBox = buildDeepSynthesisBox(topicKey, topicLabelMap[topicKey]);
+            container.appendChild(synthesisBox);
 
             container.classList.remove('hidden');
+        }
+
+        // Xây dựng khung Tổng hợp & Luận giải liên kết chuyên sâu (cho cả 1 lá và 3 lá)
+        function buildDeepSynthesisBox(topicKey, topicLabel) {
+            const box = document.createElement('div');
+            box.className = 'mystic-panel rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-nebula/95 via-night/95 to-nebula/90 border-2 border-gold/50 shadow-[0_0_35px_rgba(212,175,55,0.15)]';
+
+            const userQuestionDisplay = state.question
+                ? `“${state.question}”`
+                : (state.spreadCount === 1 ? '“Thông điệp quan trọng nhất dành cho tôi lúc này là gì?”' : '“Dòng chảy Quá khứ – Hiện tại – Tương lai cho vấn đề tôi đang quan tâm”');
+
+            const getTopicText = (item) => {
+                const c = item.card;
+                if (topicKey === 'love') return item.isReversed ? c.loveRev : c.loveUp;
+                if (topicKey === 'work') return item.isReversed ? c.workRev : c.workUp;
+                return item.isReversed ? c.selfRev : c.selfUp;
+            };
+
+            // Phân tích Nguyên tố
+            const elementCounts = { 'Lửa': 0, 'Nước': 0, 'Khí': 0, 'Đất': 0 };
+            state.selectedCards.forEach(item => {
+                if (elementCounts[item.card.element] !== undefined) {
+                    elementCounts[item.card.element]++;
+                }
+            });
+            const dominantElements = Object.entries(elementCounts)
+                .filter(([, count]) => count > 0)
+                .sort((a, b) => b[1] - a[1]);
+
+            const elementMeaningMap = {
+                'Lửa': 'ý chí, đam mê và động lực hành động mạnh mẽ',
+                'Nước': 'cảm xúc, trực giác và chiều sâu nội tâm',
+                'Khí': 'tư duy lý trí, giao tiếp và sự minh bạch',
+                'Đất': 'tính thực tế, kỷ luật và nền tảng vật chất bền vững'
+            };
+
+            const revCount = state.selectedCards.filter(c => c.isReversed).length;
+            const upCount = state.selectedCards.length - revCount;
+
+            let narrativeHtml = '';
+            let balanceHtml = '';
+            let directConclusion = '';
+            let actionSteps = [];
+
+            if (state.spreadCount === 3) {
+                const [past, present, future] = state.selectedCards;
+                const pDir = past.isReversed ? 'chiều Ngược' : 'chiều Xuôi';
+                const prDir = present.isReversed ? 'chiều Ngược' : 'chiều Xuôi';
+                const fDir = future.isReversed ? 'chiều Ngược' : 'chiều Xuôi';
+
+                narrativeHtml = `
+                    <div class="space-y-3.5 text-sm sm:text-base text-slate-200 font-light leading-relaxed">
+                        <p>
+                            <strong class="text-goldLight font-medium">1. Từ Nền tảng Quá khứ đến Hiện tại:</strong>
+                            Hành trình xoay quanh câu hỏi của bạn bắt nguồn từ năng lượng của <strong class="text-goldLight">${past.card.nameEn} (${past.card.nameVi} - ${pDir})</strong> với chủ điểm <em>${(past.isReversed ? past.card.keywordsRev : past.card.keywordsUp).toLowerCase()}</em>. Chính nền tảng này đã định hình trực tiếp trạng thái hiện tại là <strong class="text-goldLight">${present.card.nameEn} (${present.card.nameVi} - ${prDir})</strong> — nơi bạn đang đối diện với khía cạnh: ${getTopicText(present)}
+                        </p>
+                        <p>
+                            <strong class="text-goldLight font-medium">2. Từ Hiện tại mở ra Xu hướng Tương lai:</strong>
+                            Nếu bạn tiếp tục giữ nguyên quỹ đạo và cách ứng xử hiện nay, dòng chảy năng lượng sẽ dẫn tới <strong class="text-goldLight">${future.card.nameEn} (${future.card.nameVi} - ${fDir})</strong>. Điều này cho thấy xu hướng sắp tới trong chủ đề <em>${topicLabel}</em> sẽ xoay quanh: ${getTopicText(future)}
+                        </p>
+                    </div>
+                `;
+
+                let ratioText = '';
+                if (revCount === 0) {
+                    ratioText = `Cả 3/3 lá đều xuất hiện ở chiều Xuôi cho thấy dòng năng lượng quanh vấn đề của bạn đang lưu thông khá thuận lợi và rõ ràng. Tuy nhiên, cần tránh tâm lý chủ quan hoặc đốt cháy giai đoạn.`;
+                } else if (revCount === 3) {
+                    ratioText = `Cả 3/3 lá đều ở chiều Ngược là lời nhắc nhở nhân văn rằng có những nút thắt nội tâm hoặc yếu tố khách quan đang tạm thời trì hoãn. Đây không phải điềm xấu, mà là thời điểm vàng để bạn chậm lại, rà soát kỹ trước khi quyết định lớn.`;
+                } else {
+                    ratioText = `Tỷ lệ ${upCount} lá Xuôi và ${revCount} lá Ngược phản ánh một giai đoạn chuyển giao rất thực tế: bên cạnh những thuận lợi và nguồn lực sẵn có, vẫn còn vài góc khuất cần bạn kiên nhẫn điều chỉnh để đạt được sự cân bằng.`;
+                }
+
+                const elSummary = dominantElements.map(([el, cnt]) => `${el} (${cnt} lá)`).join(', ');
+                const topEl = dominantElements[0][0];
+                balanceHtml = `
+                    <p class="text-sm text-slate-300 font-light leading-relaxed">
+                        <strong class="text-goldLight font-medium">Cân bằng Xuôi/Ngược:</strong> ${ratioText}
+                    </p>
+                    <p class="text-sm text-slate-300 font-light leading-relaxed mt-2">
+                        <strong class="text-goldLight font-medium">Dòng chảy Nguyên tố (${elSummary}):</strong> Năng lượng nổi bật nhất thuộc về nguyên tố <strong class="text-goldLight">${topEl}</strong>, nhấn mạnh vai trò của ${elementMeaningMap[topEl]} trong việc giải quyết câu hỏi của bạn.
+                    </p>
+                `;
+
+                directConclusion = `Với câu hỏi ${userQuestionDisplay}, bức tranh tổng thể cho thấy bạn đang đi qua một tiến trình có tính kết nối rõ rệt từ <strong>${past.card.nameVi}</strong> sang <strong>${present.card.nameVi}</strong> và hướng tới <strong>${future.card.nameVi}</strong>. Kết quả cuối cùng không cố định mà nằm ở cách bạn chủ động điều chỉnh hành động ngay trong hiện tại: hãy tận dụng điểm mạnh của lá Hiện tại và chuẩn bị trước cho bài học của lá Tương lai.`;
+
+                actionSteps = [
+                    `<strong>Khép lại &amp; rút kinh nghiệm từ Quá khứ (${past.card.nameVi}):</strong> ${past.card.advice}`,
+                    `<strong>Tập trung xử lý trọng tâm Hiện tại (${present.card.nameVi}):</strong> ${present.card.advice}`,
+                    `<strong>Chủ động chuẩn bị cho Tương lai (${future.card.nameVi}):</strong> ${future.card.advice}`
+                ];
+            } else {
+                const only = state.selectedCards[0];
+                const dir = only.isReversed ? 'chiều Ngược' : 'chiều Xuôi';
+
+                narrativeHtml = `
+                    <p class="text-sm sm:text-base text-slate-200 font-light leading-relaxed">
+                        Gắn trực tiếp với câu hỏi của bạn trong chủ đề <em>${topicLabel}</em>, lá bài <strong class="text-goldLight">${only.card.nameEn} (${only.card.nameVi} - ${dir})</strong> mang đến thông điệp trọng tâm: ${getTopicText(only)}
+                    </p>
+                `;
+
+                balanceHtml = `
+                    <p class="text-sm text-slate-300 font-light leading-relaxed">
+                        <strong class="text-goldLight font-medium">Năng lượng chủ đạo:</strong> Nguyên tố <strong class="text-goldLight">${only.card.element}</strong> (${elementMeaningMap[only.card.element]}) kết hợp với bản chất <strong>${only.card.energyType}</strong> ở ${dir} — nhắc bạn ${only.isReversed ? 'hướng vào bên trong để rà soát và điều chỉnh nhịp độ' : 'chủ động nắm bắt và phát huy nguồn lực hiện có'}.
+                    </p>
+                `;
+
+                directConclusion = `Trả lời trực diện cho câu hỏi ${userQuestionDisplay}: thông điệp cốt lõi lúc này là <em>${(only.isReversed ? only.card.keywordsRev : only.card.keywordsUp).toLowerCase()}</em>. Hãy xem đây là một góc nhìn gợi mở để bạn đối chiếu với hoàn cảnh thực tế trước khi đưa ra quyết định cuối cùng.`;
+
+                actionSteps = [
+                    `<strong>Bước 1 — Hành động ưu tiên:</strong> ${only.card.advice}`,
+                    `<strong>Bước 2 — Kiểm chứng thực tế:</strong> ${only.card.objectiveNote}`,
+                    `<strong>Bước 3 — Giữ sự chủ động:</strong> Ghi lại một việc nhỏ cụ thể bạn có thể làm trong 24 giờ tới để cải thiện tình huống theo hướng tích cực.`
+                ];
+            }
+
+            box.innerHTML = `
+                <div class="text-center mb-6 pb-4 border-b border-gold/30">
+                    <span class="text-xs uppercase tracking-[0.25em] text-gold block mb-1.5">✦ Luận Giải Chuyên Sâu ✦</span>
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-gold-gradient mb-2">
+                        Tổng Hợp &amp; Liên Kết Thông Điệp
+                    </h3>
+                    <p class="text-xs sm:text-sm text-goldLight/90 italic max-w-2xl mx-auto">
+                        Câu hỏi: ${userQuestionDisplay} <span class="not-italic text-slate-400">• Chủ đề: ${topicLabel}</span>
+                    </p>
+                </div>
+
+                <!-- Mạch câu chuyện liên kết -->
+                <div class="mb-5">
+                    <h4 class="font-serif text-lg text-goldLight font-semibold mb-2.5 flex items-center gap-2">
+                        <span>✧</span> Mạch Kết Nối Trải Bài
+                    </h4>
+                    ${narrativeHtml}
+                </div>
+
+                <!-- Cân bằng năng lượng & Nguyên tố -->
+                <div class="mb-5 p-4 rounded-xl bg-night/65 border border-gold/20">
+                    <h4 class="font-serif text-base sm:text-lg text-goldLight font-semibold mb-2">
+                        ✧ Cân Bằng Năng Lượng &amp; Nguyên Tố
+                    </h4>
+                    ${balanceHtml}
+                </div>
+
+                <!-- Kết luận trực diện & 3 bước hành động -->
+                <div class="mb-6">
+                    <h4 class="font-serif text-lg text-goldLight font-semibold mb-2 flex items-center gap-2">
+                        <span>✧</span> Kết Luận Tổng Thể &amp; 3 Bước Hành Động Thực Tế
+                    </h4>
+                    <p class="text-sm sm:text-base text-slate-200 font-light leading-relaxed mb-4">
+                        ${directConclusion}
+                    </p>
+                    <ol class="space-y-2.5">
+                        ${actionSteps.map(step => `
+                            <li class="text-xs sm:text-sm text-slate-200 font-light leading-relaxed bg-night/55 border border-gold/20 rounded-xl p-3.5 flex items-start gap-2.5">
+                                <span class="text-gold mt-0.5">✦</span>
+                                <span>${step}</span>
+                            </li>
+                        `).join('')}
+                    </ol>
+                </div>
+
+                <!-- ĐÁNH GIÁ ĐIỀU KIỆN KHÁCH QUAN & THỰC TẾ -->
+                <div class="p-4 sm:p-5 rounded-xl bg-slate-900/80 border border-sky-400/35">
+                    <div class="flex items-center gap-2 mb-2.5">
+                        <span class="text-sky-300 text-lg">◈</span>
+                        <h4 class="font-serif text-base sm:text-lg text-sky-200 font-semibold">
+                            Đánh Giá Điều Kiện Khách Quan &amp; Thực Tế (Reality Check)
+                        </h4>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 font-light mb-3 leading-relaxed">
+                        Trước khi đưa ra quyết định dựa trên trải bài này, hãy tự đối chiếu bằng 3 câu hỏi khách quan sau để tách bạch cảm xúc chủ quan với thực tế:
+                    </p>
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-200/90 font-light list-disc pl-5">
+                        <li><strong class="text-slate-100 font-medium">Dữ kiện thực tế:</strong> Những sự thật, con số hoặc hành động cụ thể nào ngoài đời thực đang ủng hộ hoặc trái ngược với cảm nhận hiện tại của bạn?</li>
+                        <li><strong class="text-slate-100 font-medium">Nguồn lực &amp; giới hạn:</strong> Thời gian, tài chính, sức khỏe và năng lực hiện có của bạn có đủ đáp ứng cho phương án bạn đang cân nhắc không?</li>
+                        <li><strong class="text-slate-100 font-medium">Quyền chủ động:</strong> Nếu không xem bài Tarot hôm nay, quyết định sáng suốt và có trách nhiệm nhất mà lý trí của bạn sẽ chọn là gì?</li>
+                    </ul>
+                </div>
+            `;
+
+            return box;
         }
 
         // Reset về trạng thái ban đầu
